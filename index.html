@@ -23,11 +23,11 @@
    - Datas no formato 'AAAA-MM-DD'.
    ===================================================================== */
 const CONFIG = {
-  configVersion: 1,
+  configVersion: 2,
   weekStart: '2026-10-26', // segunda-feira da semana atual
 
   // Lista curta do que mudou nesta versão (aparece uma vez no app)
-  changelog: [],
+  changelog: ['🎮 Tempo de jogo como recompensa: você libera minutos de jogo cumprindo o dia, sem culpa. Ajuste em Editar → Preferências.'],
 
   settings: {
     workStartTime: '08:00',     // horário de chegada no trabalho
@@ -42,7 +42,12 @@ const CONFIG = {
     workDays:  [0, 1, 2, 3, 4], // dias úteis (seg–sex)
     studyDays: [0, 1, 2, 3, 4, 5], // dias com meta de estudo (seg–sáb)
     restDays:  [6],             // descanso total (domingo)
-    streakMinPct: 0.8           // % mínimo do dia para contar na sequência (widget)
+    streakMinPct: 0.8,          // % mínimo do dia para contar na sequência (widget)
+
+    // 🎮 Recompensa de jogo: vira o jogo em prêmio por cumprir o dia (não conta nas rodinhas).
+    //   enabled: liga/desliga o card.  dailyMax: minutos liberados num dia 100%.
+    //   minPct: % mínimo do dia para começar a liberar jogo.
+    gameReward: { enabled: true, dailyMax: 90, minPct: 0.5 }
   },
 
   // Metas semanais. "metric" = progresso calculado automaticamente.
@@ -609,7 +614,7 @@ function buildWeek(start) {
   for (let i = 0; i < 7; i++) {
     const d = addDays(start, i);
     days[d] = {
-      onTime: false, fixedDone: {}, habits: {}, study: {},
+      onTime: false, fixedDone: {}, habits: {}, study: {}, gamePlayed: 0,
       demands: clone(CONFIG.demands?.[d] || []).map(x => ({ ...x, done: false })),
       events: clone(CONFIG.events?.[d] || []),
       fixedOverride: CONFIG.fixedOverrides?.[d] ? clone(CONFIG.fixedOverrides[d]) : null
@@ -693,6 +698,7 @@ function hydrate(obj) {
   for (const d of weekDates()) {
     const day = state.week.days[d] || (state.week.days[d] = buildWeek(state.week.start).days[d]);
     day.fixedDone ||= {}; day.habits ||= {}; day.study ||= {}; day.demands ||= []; day.events ||= [];
+    if (typeof day.gamePlayed !== 'number') day.gamePlayed = 0;
     if (day.fixedOverride === undefined) day.fixedOverride = null;
   }
   state.week.goalsDone ||= {};
@@ -722,6 +728,20 @@ const studyGoal = () => state.settings.studySplit.reduce((a, s) => a + (Number(s
 const bottlesGoal = () => Math.max(1, Math.round(Number(state.settings.waterGoalLiters) / Number(state.settings.bottleLiters || 1)));
 const fixedFor = d => state.week.days[d].fixedOverride || state.fixed[weekdayIdx(d)] || [];
 const studyTotal = day => state.settings.studySplit.reduce((a, s) => a + (Number(day.study[s.id]) || 0), 0);
+
+// 🎮 Recompensa de jogo: minutos liberados a partir do quanto o dia foi cumprido.
+const gameCfg = () => state.settings.gameReward || { enabled: false };
+function gameUnlocked(pct) {
+  const g = gameCfg();
+  if (!g.enabled || pct == null) return 0;
+  if (pct < (Number(g.minPct) || 0)) return 0;
+  return Math.round((Number(g.dailyMax) || 0) * pct);
+}
+const fmtMin = m => {
+  m = Math.max(0, Math.round(Number(m) || 0));
+  const h = Math.floor(m / 60), r = m % 60;
+  return h ? (r ? `${h}h${pad(r)}` : `${h}h`) : `${m} min`;
+};
 
 function habitApplies(h, wd) {
   if (!h.enabled) return false;
@@ -984,6 +1004,7 @@ function renderDay() {
 
   html += `<div class="grid2">${cardWork(d, wd, day)}${cardHealth(d, wd, day)}</div>`;
   html += `<div class="grid2">${cardStudy(d, wd, day)}${cardHabits(d, wd, day, sMap)}</div>`;
+  if (gameCfg().enabled) html += cardGame(d, wd, day, pct);
   return html;
 }
 
@@ -1079,6 +1100,31 @@ function cardHabits(d, wd, day, sMap) {
     }
   });
   if (na.length) h += `<p class="muted small na-line">Não se aplica hoje: ${na.join(', ')}</p>`;
+  return h + '</div></section>';
+}
+
+// 🎮 Card do jogo: o tempo de jogo é liberado pelo quanto você já cumpriu do dia.
+function cardGame(d, wd, day, pct) {
+  const g = gameCfg();
+  const unlocked = gameUnlocked(pct), played = Number(day.gamePlayed) || 0;
+  const left = unlocked - played, over = played > unlocked;
+  const minTxt = Math.round((Number(g.minPct) || 0) * 100);
+  let status;
+  if (pct == null) status = '🎈 Dia livre — curta o jogo sem peso na consciência.';
+  else if (unlocked === 0) status = `🔒 Chegue a ${minTxt}% do dia para liberar seu tempo de jogo.`;
+  else if (over) status = `😅 Passou ${fmtMin(played - unlocked)} do que liberou. Amanhã dá pra equilibrar.`;
+  else if (left === 0) status = '🎯 No limite exato do que você mereceu. Mandou bem!';
+  else status = `✅ Liberado! Ainda dá pra jogar ${fmtMin(left)} com a consciência tranquila.`;
+  const p = unlocked ? clamp01(played / unlocked) : null;
+  const color = over ? 'var(--danger)' : 'var(--c-estudos)';
+  const cnt = unlocked ? `${fmtMin(played)} / ${fmtMin(unlocked)}` : (pct == null ? 'livre' : 'bloqueado');
+  let h = `<section class="card area-jogo">${cardH('🎮', 'Jogo', `<span class="cnt">${cnt}</span>`)}<div class="stack">`;
+  h += counterRow({
+    fk: `game-${d}`, act: 'game', data: `data-date="${d}"`, label: 'Tempo jogado',
+    value: played, goal: unlocked, unit: 'min', done: false, step: 15,
+    p, color, key: 'd-game'
+  });
+  h += `<p class="muted small">${status}</p>`;
   return h + '</div></section>';
 }
 
@@ -1291,6 +1337,9 @@ function renderEdit() {
     <label class="field">Tamanho da garrafa/copo do contador
       <select data-setting="bottleLiters">${[0.25, 0.3, 0.5, 0.75, 1, 1.5, 2].map(v => `<option value="${v}" ${Number(s.bottleLiters) === v ? 'selected' : ''}>${num(v)} L</option>`).join('')}</select></label>
     ${s.studySplit.map((x, i) => `<label class="field">Meta diária de ${esc(x.label)} (horas)<input type="number" min="0" max="12" step="0.5" inputmode="decimal" data-setting="study:${i}" value="${esc(x.hours)}"></label>`).join('')}
+    <label class="field">🎮 Recompensa de jogo<select data-setting="game:enabled">${[['1', 'Ligada'], ['0', 'Desligada']].map(([v, l]) => `<option value="${v}" ${(gameCfg().enabled ? '1' : '0') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="field">Minutos de jogo num dia 100%<input type="number" min="0" max="600" step="15" inputmode="numeric" data-setting="game:dailyMax" value="${esc(gameCfg().dailyMax ?? 90)}"></label>
+    <label class="field">% mínimo do dia para liberar jogo<input type="number" min="0" max="100" step="5" inputmode="numeric" data-setting="game:minPct" value="${Math.round((Number(gameCfg().minPct) || 0) * 100)}"></label>
     <label class="field">Tema<select data-setting="theme">${[['auto', 'Automático (do sistema)'], ['light', 'Claro'], ['dark', 'Escuro']].map(([v, l]) => `<option value="${v}" ${s.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`);
   h += sec('ed-metas', '🎯', 'Metas semanais', `<p class="muted small">Metas com progresso automático (horas, dias) continuam calculando sozinhas, mas você pode marcar/desmarcar com um toque.</p>${listEditor('goals', state.goals, { area: true, placeholder: 'Nova meta' })}`);
   h += sec('ed-fixas', '🏋️', 'Atividades fixas (padrão semanal)', WD_LONG.map((n, wd) => `<div class="sub-h">${n}${isRest(wd) ? ' · descanso total' : ''}</div>${listEditor('fixed:' + wd, state.fixed[wd], { icons: true, placeholder: 'Nova atividade' })}`).join(''));
@@ -1498,6 +1547,10 @@ const actions = {
     const st = state.week.days[el.dataset.date].study, v = (Number(st[el.dataset.id]) || 0) + Number(el.dataset.delta);
     st[el.dataset.id] = Math.max(0, Math.min(16, Math.round(v * 100) / 100)); commit(el.dataset.fk.replace(/-(plus|minus)$/, '-row'));
   },
+  'game': el => {
+    const day = state.week.days[el.dataset.date], v = (Number(day.gamePlayed) || 0) + Number(el.dataset.delta);
+    day.gamePlayed = Math.max(0, Math.min(1440, Math.round(v))); commit(el.dataset.fk.replace(/-(plus|minus)$/, '-row'));
+  },
   'toggle-goal': el => {
     const g = goalStatus().find(x => x.id === el.dataset.id);
     if (g) { state.week.goalsDone[g.id] = !g.done; commit(el.dataset.fk); }
@@ -1571,6 +1624,11 @@ app.addEventListener('change', e => {
     } else if (k === 'workStartTime' || k === 'wakeTarget') {
       if (!/^\d{2}:\d{2}$/.test(el.value)) return render();
       s[k] = el.value;
+    } else if (k.startsWith('game:')) {
+      const sub = k.slice(5), gr = s.gameReward || (s.gameReward = { enabled: true, dailyMax: 90, minPct: 0.5 });
+      if (sub === 'enabled') gr.enabled = el.value === '1';
+      else if (sub === 'dailyMax') { const v = Number(el.value); if (!(v >= 0)) return render(); gr.dailyMax = Math.round(v); }
+      else if (sub === 'minPct') { const v = Number(el.value); if (!(v >= 0 && v <= 100)) return render(); gr.minPct = v / 100; }
     } else s[k] = el.value;
     if (k === 'theme') applyTheme();
     commit(); toast('Preferência salva');
