@@ -7,6 +7,7 @@ Meu painel de hábitos, metas e tarefas da semana. Feito pra usar no celular, fu
 - Visão do **dia** (hoje em destaque) e da **semana**
 - Treinos fixos, demandas do trabalho, horas de estudo (AWS + Inglês) e hábitos com um toque
 - 🎮 **Tempo de jogo como recompensa**: você libera minutos de jogo conforme cumpre o dia — joga sem culpa
+- 🎯 **Contagem regressiva** da prova/meta (AWS CLF-C02) na tela Hoje
 - Barras de progresso, gráficos e sequência 🔥 de cada hábito
 - Botão **Nova semana**, com histórico e comparação entre semanas
 - Backup em JSON (exportar e importar)
@@ -54,6 +55,12 @@ Em vez de jogar e se cobrar depois, o painel transforma o jogo em **prêmio por 
 
 Ajuste em **Editar → Preferências**: ligar/desligar, minutos liberados num dia 100% (padrão 90) e o % mínimo pra liberar (padrão 50%).
 
+### 🎯 Contagem regressiva da prova
+
+Na tela **Hoje** aparece quantos dias faltam para a sua prova/meta (começa apontando para a **AWS Cloud Practitioner — CLF-C02**). O recado muda conforme a data chega perto: mais de um mês ("dá tempo, comece hoje"), reta final ("foco em simulados"), véspera ("durma bem") e no dia ("manda ver 🍀").
+
+Em **Editar → Preferências** você muda o **nome** e a **data** da prova. Assim que marcar o exame, é só colocar a data certa; deixe a data **vazia** para esconder o contador.
+
 ### 📲 Widget do iPhone (sequência de dias)
 
 App da web não pode ter widget próprio no iPhone, então o widget roda no **Scriptable** (app gratuito que faz widgets por script). Ele mostra a sequência de dias seguidos, o % de hoje, os 4 anéis por área e a semana. Ele fica laranja quando a sequência está em risco e azul quando o dia está garantido.
@@ -82,6 +89,7 @@ Tudo pelo próprio app, na aba **Editar**:
 |---|---|
 | Horário do trabalho, horário de acordar, meta de água, horas de estudo, tema | Editar → **Preferências** |
 | Recompensa de jogo (ligar/desligar, minutos liberados, % mínimo) | Editar → **Preferências** |
+| Nome e data da prova/meta (contagem regressiva) | Editar → **Preferências** |
 | Metas da semana (adicionar, editar, remover, ↑↓ reordenar) | Editar → **Metas semanais** |
 | Treino padrão de cada dia | Editar → **Atividades fixas** |
 | Demandas de cada dia | Editar → **Demandas por dia** ou direto no card **Trabalho** da aba Hoje |
