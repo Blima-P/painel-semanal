@@ -6,6 +6,7 @@ Meu painel de hábitos, metas e tarefas da semana. Feito pra usar no celular, fu
 
 - Visão do **dia** (hoje em destaque) e da **semana**
 - Treinos fixos, demandas do trabalho, horas de estudo (AWS + Inglês) e hábitos com um toque
+- 🎮 **Tempo de jogo como recompensa**: você libera minutos de jogo conforme cumpre o dia — joga sem culpa
 - Barras de progresso, gráficos e sequência 🔥 de cada hábito
 - Botão **Nova semana**, com histórico e comparação entre semanas
 - Backup em JSON (exportar e importar)
@@ -42,7 +43,19 @@ Ele foi feito pra parecer app de iPhone: título grande, abas embaixo com efeito
 
 Ao marcar algo, a rodinha se completa e desenha o ✓, os % sobem animados e a troca de aba/dia é suave. Quando o dia fecha em 100%, cai confete 🎉. Na aba Semana, as metas ficam recolhidas em **Metas da semana**: toque para abrir. Se o iPhone estiver com "Reduzir movimento" ligado, as animações são desligadas.
 
+### 🎮 Tempo de jogo como recompensa
+
+Em vez de jogar e se cobrar depois, o painel transforma o jogo em **prêmio por cumprir o dia**. No card **Jogo** (aba Hoje), você só libera minutos de jogo conforme avança nas suas tarefas e hábitos — é o *princípio de Premack*: usar o que você gosta (jogar) como recompensa do que precisa fazer (estudar).
+
+- Quanto mais % do dia você fecha, mais minutos libera. Num dia 100% você ganha o máximo configurado.
+- Antes de bater o **% mínimo**, o jogo fica 🔒 bloqueado — é o empurrãozinho pra começar.
+- Use o contador **+/−** pra registrar quanto já jogou e ver quanto ainda "cabe" sem culpa.
+- O tempo de jogo **não entra** nas rodinhas de progresso: ele é consequência do seu dia, não mais uma tarefa.
+
+Ajuste em **Editar → Preferências**: ligar/desligar, minutos liberados num dia 100% (padrão 90) e o % mínimo pra liberar (padrão 50%).
+
 ### 📲 Widget do iPhone (sequência de dias)
+
 App da web não pode ter widget próprio no iPhone, então o widget roda no **Scriptable** (app gratuito que faz widgets por script). Ele mostra a sequência de dias seguidos, o % de hoje, os 4 anéis por área e a semana. Ele fica laranja quando a sequência está em risco e azul quando o dia está garantido.
 
 1. Instale o **Scriptable** na App Store.
@@ -68,6 +81,7 @@ Tudo pelo próprio app, na aba **Editar**:
 | O quê | Onde |
 |---|---|
 | Horário do trabalho, horário de acordar, meta de água, horas de estudo, tema | Editar → **Preferências** |
+| Recompensa de jogo (ligar/desligar, minutos liberados, % mínimo) | Editar → **Preferências** |
 | Metas da semana (adicionar, editar, remover, ↑↓ reordenar) | Editar → **Metas semanais** |
 | Treino padrão de cada dia | Editar → **Atividades fixas** |
 | Demandas de cada dia | Editar → **Demandas por dia** ou direto no card **Trabalho** da aba Hoje |
