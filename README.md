@@ -2,7 +2,19 @@
 
 Meu painel de hábitos, metas e tarefas da semana. Feito pra usar no celular, funciona offline e não precisa de login.
 
-**Link:** https://blima-p.github.io/painel-semanal/
+**[Abrir o demo](https://blima-p.github.io/painel-semanal/)** · [Portfólio](https://blima-p.github.io/Portfolio/) · Para simular outra data (em janela anônima, sem dados salvos): [`?data=2026-11-04`](https://blima-p.github.io/painel-semanal/?data=2026-11-04)
+
+<p align="center">
+  <img src="docs/captura-hoje.png" alt="Tela Hoje do Painel Semanal no celular: contagem regressiva da prova, dias da semana, anéis de progresso por área e card de trabalho" width="320">
+</p>
+
+**Como funciona por dentro**
+
+- **PWA instalável e offline:** `manifest.json` + service worker (`sw.js`) com cache versionado; depois do primeiro acesso, abre sem internet.
+- **Sem login e sem servidor:** os dados ficam no `localStorage` do aparelho; o app pede armazenamento persistente ao navegador.
+- **Backup e migração:** exportação/importação em JSON, e o `CONFIG` novo é aplicado sem apagar histórico nem marcações.
+- **Sem build e sem dependências:** HTML, CSS e JavaScript puros em um único `index.html`.
+- **Widget de iPhone:** script para o Scriptable que lê de um Gist secreto um resumo do progresso e da sequência, sem os textos das tarefas nem o token.
 
 - Visão do **dia** (hoje em destaque) e da **semana**
 - Treinos fixos, demandas do trabalho, horas de estudo (AWS + Inglês) e hábitos com um toque
@@ -128,7 +140,7 @@ O agente mexe no objeto `CONFIG` no topo do `index.html` (datas, metas, demandas
 ## 🛠️ Pros curiosos
 
 - `index.html`: o app inteiro (HTML + CSS + JS), sem build e sem dependências. O `CONFIG` fica no topo.
-- `sw.js`: service worker (modo offline). Quando publicar mudanças, aumente o `CACHE` (`painel-v8` → `painel-v9`).
+- `sw.js`: service worker (modo offline). Quando publicar mudanças, aumente o `CACHE` (ex.: `painel-v10` → `painel-v11`).
 - `manifest.json` + ícones: deixam instalar como app.
 - `widget.js`: script do widget pro Scriptable (o botão **Copiar script** já preenche o id do Gist).
 - Os dados ficam no `localStorage` com a chave `painelSemanal.v1`.
