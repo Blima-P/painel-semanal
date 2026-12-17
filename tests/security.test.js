@@ -29,6 +29,7 @@ function eachTab(check = () => {}) {
   for (const tab of TABS) {
     app.view(tab);
     app.document.querySelectorAll('#app details').forEach(d => { d.open = true; });
+    for (let b; (b = app.document.querySelector('#app [data-act="hist-open"][aria-expanded="false"]'));) b.dispatchEvent(new app.window.MouseEvent('click', { bubbles: true }));
     check(tab);
     const ed = app.document.querySelector('#app [data-act="toggle-edit"][aria-expanded="false"]');
     if (ed) { ed.dispatchEvent(new app.window.MouseEvent('click', { bubbles: true })); check(tab + ' (editar)'); }

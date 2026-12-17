@@ -85,10 +85,10 @@ e revisão "rubber duck" por 3 agentes de modelos diferentes (GPT, MAI e Claude 
   mapa de hábitos.
 - Histórico em lista com mini-barras por semana e detalhe ao tocar.
 - **DoD**
-  - [ ] Nenhuma visualização duplicada.
-  - [ ] Toque numa barra mostra o detalhe do dia (e acessível por teclado).
-  - [ ] Histórico navegável; remoção de semana preservada.
-  - [ ] Testes dos gráficos (rótulos acessíveis, seleção) e prints revisados.
+  - [x] Nenhuma visualização duplicada.
+  - [x] Toque numa barra mostra o detalhe do dia (e acessível por teclado).
+  - [x] Histórico navegável; remoção de semana preservada.
+  - [x] Testes dos gráficos (rótulos acessíveis, seleção) e prints revisados.
 
 ## Registro do rubber duck
 
@@ -127,3 +127,11 @@ Os 8 testes de regressão falham no código antes da correção e passam depois.
 | Claude Haiku 4.5 | Nenhum problema | — |
 
 Os 3 testes de regressão falham no código antes da correção e passam depois.
+### R4
+| Revisor | Achado | Decisão |
+|---|---|---|
+| GPT-5.3 Codex + MAI-Code-2 | Semanas abertas no Histórico continuavam abertas depois de apagar tudo / importar backup (a semana nova já aparecia expandida) | ✅ Corrigido: reset e importação fecham todas. Teste de regressão |
+| MAI-Code-2 | Remover uma semana jogava o foco no `<body>` | ✅ Corrigido: o foco vai para a semana vizinha ou, sem semanas, para o segmento Histórico. Teste de regressão |
+| Claude Haiku 4.5 | Nenhum problema | — |
+
+Os 2 testes de regressão falham no código antes da correção e passam depois.

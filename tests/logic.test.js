@@ -237,7 +237,7 @@ describe('render e interação', () => {
     open();
     app.run(`startNewWeek({ demands: [], goals: [] }); startNewWeek({ demands: [], goals: [] }); render();`);
     for (const tab of ['graficos', 'historico']) app.view(tab);
-    assert.equal(app.document.querySelectorAll('#app details.sec').length, 2);
+    assert.equal(app.document.querySelectorAll('#app .hist-row').length, 2);
     assert.deepEqual(app.errors, []);
   });
 

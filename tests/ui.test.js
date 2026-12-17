@@ -22,7 +22,7 @@ describe('navegação (R1)', () => {
     assert.equal(app.document.getElementById('pageTitle').textContent, 'Progresso');
     const pressed = () => app.document.querySelector('.seg [aria-pressed="true"]').dataset.v;
     assert.equal(pressed(), 'graficos');
-    assert.ok(app.document.querySelector('#app svg.chart'));
+    assert.ok(app.document.querySelector('#app .dbars'));
     app.view('historico');
     assert.equal(pressed(), 'historico');
     assert.match(app.document.getElementById('app').textContent, /Ainda não há semanas arquivadas/);
@@ -551,5 +551,111 @@ describe('Ajustes (R3)', () => {
     app.view('ajustes/metas');
     assert.equal(app.document.querySelector('#app [data-act="toggle-edit"]').getAttribute('aria-expanded'), 'false');
     assert.equal(app.document.querySelector('#app .lr-grip'), null);
+  });
+});
+
+describe('Progresso (R4)', () => {
+  const $$ = sel => [...app.document.querySelectorAll(sel)];
+  const withHistory = () => app.run(`startNewWeek({ demands: [], goals: [] }); startNewWeek({ demands: [], goals: [] }); render();`);
+
+  test('Gráficos: resumo em cartões e áreas uma vez só (sem donuts)', () => {
+    open();
+    app.click('button.check[data-act="toggle-habit"][data-id="h-sono"]');
+    app.view('graficos');
+    assert.deepEqual($$('#app .stat-k').map(e => e.textContent), ['Média da semana', 'Melhor dia', 'Sequência', 'Metas']);
+    assert.equal($$('#app .stat-v')[1].textContent, 'Qua', 'melhor dia é o único com algo feito');
+    assert.equal(app.document.querySelector('#app .donut, #app .donut-grid'), null);
+    const areaCard = $$('#app section.card').find(s => /Por área/.test(s.textContent));
+    assert.equal(areaCard.querySelectorAll('.prog').length, 4);
+    assert.equal($$('#app [role="progressbar"][aria-label="Trabalho"]').length, 1, 'cada área aparece uma vez');
+    assert.deepEqual(app.errors, []);
+  });
+
+  test('tocar numa barra mostra o detalhe do dia; "Abrir" leva ao dia', () => {
+    open();
+    app.view('graficos');
+    const bars = $$('#app .dbars button.dbar');
+    assert.equal(bars.length, 7);
+    assert.equal(app.document.querySelector('#app .dbar[aria-pressed="true"]').dataset.date, '2026-10-28', 'começa em hoje');
+    assert.match(bars[0].getAttribute('aria-label'), /^Segunda-feira 26\/10: \d+%$/i);
+    bars[0].focus();
+    bars[0].dispatchEvent(new app.window.MouseEvent('click', { bubbles: true }));
+    assert.equal(app.document.querySelector('#app .dbar[aria-pressed="true"]').dataset.date, '2026-10-26');
+    assert.equal(app.document.activeElement?.dataset.date, '2026-10-26', 'foco fica na barra escolhida');
+    assert.match(app.document.querySelector('#app .dday-h').textContent, /Segunda-feira, 26 de outubro/i);
+    assert.ok(app.document.querySelector('#app .dday .prog'));
+    app.click('#app .dbar[data-date="2026-10-31"]');
+    assert.match(app.document.querySelector('#app .dday').textContent, /ainda não chegou/);
+    app.click('#app .dday [data-act="open-day"]');
+    assert.equal(app.run('ui.tab'), 'dia');
+    assert.equal(app.run('ui.day'), '2026-10-31');
+  });
+
+  test('evolução semanal só aparece com 2 ou mais pontos', () => {
+    open();
+    app.view('graficos');
+    const evo = () => $$('#app section.card').find(s => /Evolução semanal/.test(s.textContent));
+    assert.equal(evo().querySelector('svg'), null);
+    assert.match(evo().textContent, /quando houver 2 semanas/);
+    withHistory();
+    assert.ok(evo().querySelector('svg.chart'));
+  });
+
+  test('Histórico: lista com mini-barras, detalhe ao tocar e remoção preservada', () => {
+    open();
+    withHistory();
+    app.view('historico');
+    const rows = () => $$('#app .hist-row');
+    assert.equal(rows().length, 2);
+    assert.equal(rows()[0].querySelectorAll('.dbars.mini .dbar').length, 7);
+    assert.equal(app.document.querySelector('#app .hist-detail'), null, 'fechado por padrão');
+    const start = app.saved().history[Number(rows()[0].dataset.idx)].start;
+    rows()[0].focus();
+    rows()[0].dispatchEvent(new app.window.MouseEvent('click', { bubbles: true }));
+    assert.equal(rows()[0].getAttribute('aria-expanded'), 'true');
+    assert.equal(app.document.activeElement, rows()[0]);
+    assert.equal(app.document.querySelectorAll('#app .hist-detail .dbars[role="group"] .dbar[role="img"]').length, 7);
+    app.click('#app .hist-detail [data-act="del-history"]');
+    assert.equal(app.saved().history.length, 1);
+    assert.ok(!app.saved().history.some(w => w.start === start));
+    assert.equal(rows().length, 1);
+    assert.equal(rows()[0].getAttribute('aria-expanded'), 'false');
+    assert.deepEqual(app.errors, []);
+  });
+
+  // rubber duck R4 (MAI): remover a semana jogava o foco no <body>
+  test('remover uma semana leva o foco à semana vizinha e, sem semanas, ao segmento', () => {
+    open();
+    app.run(`for (let i = 0; i < 3; i++) startNewWeek({ demands: [], goals: [] }); render();`);
+    app.view('historico');
+    const starts = app.saved().history.map(w => w.start);
+    const del = idx => {
+      app.click(`#app [data-act="hist-open"][data-idx="${idx}"]`);
+      const b = app.document.querySelector('#app .hist-detail [data-act="del-history"]');
+      b.focus();
+      b.dispatchEvent(new app.window.MouseEvent('click', { bubbles: true }));
+    };
+    del(1);
+    assert.equal(app.document.activeElement?.dataset.idx, '0', 'vai para a semana de baixo (mais antiga)');
+    assert.equal(app.saved().history[0].start, starts[0]);
+    del(0);
+    assert.equal(app.document.activeElement?.dataset.idx, '0', 'era a última: vai para a de cima');
+    assert.equal(app.saved().history[0].start, starts[2]);
+    del(0);
+    assert.equal(app.document.activeElement?.dataset.v, 'historico');
+  });
+
+  // rubber duck R4 (GPT-5.3 Codex + MAI): as semanas abertas sobreviviam a apagar tudo / importar
+  test('apagar todos os dados não deixa semanas novas abertas por engano', () => {
+    open();
+    withHistory();
+    app.view('historico');
+    app.click('#app [data-act="hist-open"][data-idx="0"]');
+    assert.equal(app.document.querySelector('#app .hist-row[data-idx="0"]').getAttribute('aria-expanded'), 'true');
+    app.view('ajustes/perigo');
+    app.click('#app [data-act="reset-all"]');
+    app.run(`startNewWeek({ demands: [], goals: [] }); render();`);
+    app.view('historico');
+    assert.equal(app.document.querySelector('#app .hist-row').getAttribute('aria-expanded'), 'false');
   });
 });

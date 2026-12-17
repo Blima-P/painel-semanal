@@ -340,13 +340,43 @@ details.opening > .inner { animation: fadein .4s cubic-bezier(.2, .8, .2, 1); }
 .goal-area i { width: 8px; height: 8px; border-radius: 50%; }
 
 /* ---------- gráficos ---------- */
-.donut { margin: 0; text-align: center; }
-.donut svg { width: 100%; max-width: 92px; display: block; margin: 0 auto; }
-.donut .track { fill: none; stroke: var(--track); stroke-width: 11; }
-.donut .arc { fill: none; stroke-width: 11; stroke-linecap: round; transition: stroke-dasharray .5s ease; }
-.donut .donut-txt { font-size: 19px; font-weight: 700; fill: var(--text); }
-.donut figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 600; }
-.donut-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+/* ---------- Progresso: cartões de resumo, barras por dia e histórico ---------- */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 20px; }
+.stat { background: var(--card); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+.stat-k { font-size: 13px; font-weight: 600; color: var(--muted); }
+.stat-v { font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stat-s { font-size: 13px; color: var(--muted); }
+.dbars { display: flex; align-items: stretch; gap: 6px; height: 170px; margin: 6px 0 4px; }
+.dbar {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0;
+  border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: 12px; font-weight: 600; transition: background .2s;
+}
+button.dbar:active { background: var(--fill); }
+.dbar.sel { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); }
+.dbar.today .dbar-l { color: var(--today); }
+.dbar-v { font-variant-numeric: tabular-nums; color: var(--text); }
+.dbar-col { flex: 1; width: 62%; max-width: 30px; display: flex; align-items: flex-end; border-radius: 7px; background: var(--track); overflow: hidden; }
+.dbar-fill { display: block; width: 100%; border-radius: 7px; background: color-mix(in srgb, var(--primary) 55%, var(--track)); transition: height .45s cubic-bezier(.2, .8, .2, 1); }
+.dbar.sel .dbar-fill, .dbar.today .dbar-fill { background: var(--primary); }
+.dbar.future .dbar-col { background: none; box-shadow: inset 0 0 0 1px var(--sep); }
+.dbars.mini { height: 26px; width: 70px; flex: none; gap: 3px; margin: 0; }
+.dbars.mini .dbar { padding: 0; }
+.dbars.mini .dbar-col { width: 100%; border-radius: 3px; }
+.dbars.mini .dbar-fill { border-radius: 3px; background: var(--primary); }
+.dday { border-top: .5px solid var(--sep); margin-top: 8px; padding-top: 10px; }
+.dday-h { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; margin-bottom: 4px; }
+.dday-h span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dday .tbtn { display: block; margin: 6px 0 0 auto; }
+.hist-list { background: var(--card); border-radius: var(--radius); overflow: hidden; margin: 0 0 12px; }
+.hist-item + .hist-item { border-top: .5px solid var(--sep); }
+.hist-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 16px; border: 0; background: none; text-align: left; font-size: 16px; }
+.hist-row:active { background: var(--fill); }
+.hist-row .hr-t { flex: 1; min-width: 0; }
+.hist-row .hr-t small { display: block; color: var(--muted); font-size: 13px; }
+.hist-row .hr-v { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 42px; text-align: right; }
+.hist-row .chev { transition: transform .25s; }
+.hist-item.open .hist-row .chev { transform: rotate(90deg); }
+.hist-detail { padding: 0 16px 14px; }
 .chart { width: 100%; height: auto; display: block; }
 .chart .grid { stroke: var(--sep); stroke-width: 1; stroke-dasharray: 3 4; }
 .chart .axis { fill: var(--muted); font-size: 10px; font-weight: 500; }
@@ -663,10 +693,8 @@ main.slide-l > :nth-child(n+4), main.slide-r > :nth-child(n+4) { animation-delay
 /* gráficos crescem ao abrir */
 @keyframes growY { from { transform: scaleY(0); } }
 @keyframes draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
-@keyframes donutIn { from { stroke-dasharray: 0 999; } }
-main.anim .chart rect { transform-box: fill-box; transform-origin: bottom; animation: growY .8s .15s cubic-bezier(.2, .8, .2, 1) both; }
+main.anim .dbar-fill { transform-origin: bottom; animation: growY .8s .15s cubic-bezier(.2, .8, .2, 1) both; }
 main.anim .chart polyline { stroke-dasharray: 1000; animation: draw 1.4s .2s ease-out both; }
-main.anim .donut .arc { animation: donutIn 1s .15s cubic-bezier(.2, .8, .2, 1) both; }
 /* folha e fundo */
 @keyframes sheetOut { to { transform: translateY(100%); } }
 @keyframes fade { from { opacity: 0; } }
@@ -746,7 +774,7 @@ const num = n => Number(n || 0).toLocaleString('pt-BR', { maximumFractionDigits:
 
 /* ============================== Estado ============================== */
 let state = null;
-const ui = { tab: 'dia', day: null, editing: {}, open: new Set(), pop: null, swWaiting: null, prog: 'graficos', scroll: {}, edPage: null, edScroll: 0 };
+const ui = { tab: 'dia', day: null, editing: {}, open: new Set(), pop: null, swWaiting: null, prog: 'graficos', scroll: {}, edPage: null, edScroll: 0, progDay: null, histOpen: new Set() };
 let reo = null; // arraste em andamento na alça de reordenar
 
 function buildWeek(start) {
@@ -1189,14 +1217,6 @@ function bar(p, color = 'var(--primary)', label = '', cls = '', key = '') {
 function progRow(label, p, color) {
   return `<div class="prog"><span>${esc(label)}</span>${bar(p, color, label)}<span class="v">${pctTxt(p)}</span></div>`;
 }
-function donut(p, color, label) {
-  const r = 38, c = 2 * Math.PI * r, v = p == null ? 0 : clamp01(p);
-  return `<figure class="donut"><svg viewBox="0 0 100 100" role="img" aria-label="${esc(label)}: ${pctTxt(p)}">
-    <circle cx="50" cy="50" r="${r}" class="track"/>
-    <circle cx="50" cy="50" r="${r}" class="arc" style="stroke:${color}" stroke-dasharray="${(c * v).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 50 50)"/>
-    <text x="50" y="57" text-anchor="middle" class="donut-txt">${pctTxt(p)}</text></svg>
-    <figcaption>${esc(label)}</figcaption></figure>`;
-}
 // Bolinha de marcar: o anel .p "se completa" e depois o ✓ é desenhado (ver .pop no CSS).
 const BOX = `<span class="box" aria-hidden="true"><svg viewBox="0 0 28 28"><circle class="o" cx="14" cy="14" r="12"/><circle class="p" cx="14" cy="14" r="12" transform="rotate(-90 14 14)"/><path class="m" d="M8.6 14.4l3.6 3.6 7.2-7.6"/></svg></span>`;
 function checkBtn({ fk, act, data = '', label, sub = '', done, extra = '' }) {
@@ -1491,29 +1511,19 @@ function renderWeek() {
   h += `<button type="button" class="btn primary block" data-act="new-week">Começar nova semana</button>`;
   return h;
 }
-/* ============================== Gráficos (SVG) ============================== */
-function svgBars(items) {
-  const W = 320, H = 180, pl = 30, pr = 6, pt = 18, pb = 36, ch = H - pt - pb, n = items.length;
-  const cw = (W - pl - pr) / n, bw = Math.min(28, cw * .62);
-  let g = '';
-  [0, .5, 1].forEach(v => {
-    const y = pt + ch * (1 - v);
-    g += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="grid"/><text x="${pl - 4}" y="${y + 3}" class="axis" text-anchor="end">${v * 100}%</text>`;
-  });
-  items.forEach((it, i) => {
-    const x = pl + cw * i + cw / 2;
-    if (it.value != null) {
-      const bh = Math.max(clamp01(it.value) * ch, it.value > 0 ? 2 : 0);
-      g += `<rect x="${(x - bw / 2).toFixed(1)}" y="${(pt + ch - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" style="fill:${it.color || 'var(--primary)'}"/>`;
-      g += `<text x="${x.toFixed(1)}" y="${(pt + ch - bh - 4).toFixed(1)}" class="val" text-anchor="middle">${Math.round(it.value * 100)}</text>`;
-    } else g += `<text x="${x.toFixed(1)}" y="${pt + ch - 4}" class="val" text-anchor="middle">—</text>`;
-    g += `<text x="${x.toFixed(1)}" y="${H - pb + 15}" class="axis ${it.hl ? 'axis-hl' : ''}" text-anchor="middle">${esc(it.label)}</text>`;
-    if (it.sub) g += `<text x="${x.toFixed(1)}" y="${H - pb + 28}" class="axis" text-anchor="middle">${esc(it.sub)}</text>`;
-  });
-  const desc = items.map(it => `${it.label}${it.sub ? ' ' + it.sub : ''}: ${pctTxt(it.value)}`).join(', ');
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(desc)}">${g}</svg>`;
+/* ============================== Gráficos ============================== */
+// Barras por dia em HTML: no modo tocável cada barra é um botão que mostra o detalhe do dia.
+function dayBars(days, o = {}) {
+  const t = todayISO();
+  return `<div class="dbars${o.mini ? ' mini' : ''}"${o.mini ? ' aria-hidden="true"' : ` role="group" aria-label="${esc(o.label || 'Conclusão por dia')}"`}>${days.map(x => {
+    const v = x.pct == null ? null : Math.round(clamp01(x.pct) * 100), wd = weekdayIdx(x.date);
+    const cls = `dbar${x.date === t ? ' today' : ''}${o.sel === x.date ? ' sel' : ''}${x.date > t ? ' future' : ''}`;
+    const inner = `${o.mini ? '' : `<span class="dbar-v">${v ?? '—'}</span>`}<span class="dbar-col"><span class="dbar-fill" style="height:${v ?? 0}%"></span></span>${o.mini ? '' : `<span class="dbar-l">${WD_SHORT[wd]}</span>`}`;
+    if (o.mini || !o.act) return `<span class="${cls}"${o.mini ? '' : ` role="img" aria-label="${WD_LONG[wd]} ${fmtBR(x.date)}: ${pctTxt(x.pct)}"`}>${inner}</span>`;
+    return `<button type="button" class="${cls}" data-act="${o.act}" data-date="${x.date}" data-fk="pd-${x.date}" aria-pressed="${o.sel === x.date}" aria-label="${WD_LONG[wd]} ${fmtBR(x.date)}: ${pctTxt(x.pct)}">${inner}</button>`;
+  }).join('')}</div>`;
 }
-
+const statTile = (k, v, s = '') => `<div class="stat"><div class="stat-k">${k}</div><div class="stat-v">${v}</div>${s ? `<div class="stat-s">${s}</div>` : ''}</div>`;
 function svgLines(labels, series) {
   const W = 320, H = 190, pl = 30, pr = 14, pt = 14, pb = 30, ch = H - pt - pb, n = labels.length;
   const X = i => n === 1 ? pl + (W - pl - pr) / 2 : pl + (W - pl - pr) * i / (n - 1);
@@ -1533,24 +1543,40 @@ function svgLines(labels, series) {
 }
 
 function renderCharts() {
-  const st = weekStats(), t = todayISO();
-  let h = `<section class="card">${cardH('📅', 'Conclusão por dia')}${svgBars(st.per.map(p => ({
-    label: WD_SHORT[weekdayIdx(p.date)], sub: fmtBR(p.date), value: p.pct, hl: p.date === t,
-    color: p.date === t ? 'var(--primary)' : 'color-mix(in srgb, var(--primary) 55%, var(--track))'
-  })))}</section>`;
+  const st = weekStats(), t = todayISO(), dates = weekDates();
+  if (!dates.includes(ui.progDay)) ui.progDay = dates.includes(t) ? t : dates[0];
+  const past = st.per.filter(p => p.date <= t && p.pct != null);
+  const best = past.reduce((b, p) => !b || p.pct > b.pct ? p : b, null);
+  const gDone = st.goals.filter(g => g.done).length, run = dayStreak().count;
+  let h = `<div class="stats">${statTile('Média da semana', pctTxt(st.overall))}
+    ${statTile('Melhor dia', best ? WD_SHORT[weekdayIdx(best.date)] : '—', best ? pctTxt(best.pct) : 'nada ainda')}
+    ${statTile('Sequência', `${run} ${run === 1 ? 'dia' : 'dias'}`, `com ≥ ${Math.round(streakMin() * 100)}% feito`)}
+    ${statTile('Metas', `${gDone}/${st.goals.length}`, pctTxt(st.goalsPct))}</div>`;
 
-  h += `<section class="card">${cardH('🧭', 'Por área (semana)')}<div class="donut-grid">${AREAS.map(a => donut(st.areas[a.id], a.color, a.label)).join('')}</div>
-    ${svgBars(AREAS.map(a => ({ label: a.label, value: st.areas[a.id], color: a.color })))}</section>`;
+  const sel = st.per.find(p => p.date === ui.progDay), wd = weekdayIdx(sel.date);
+  const rows = AREAS.filter(a => sel.areas[a.id].total).map(a => {
+    const x = sel.areas[a.id];
+    return `<div class="prog"><span>${a.label}</span>${bar(x.pct, a.color, `${a.label}: ${x.done} de ${x.total}`)}<span class="v">${x.done}/${x.total}</span></div>`;
+  }).join('');
+  h += `<section class="card">${cardH('📅', 'Conclusão por dia')}${dayBars(st.per, { act: 'prog-day', sel: sel.date })}
+    <div class="dday" aria-live="polite"><div class="dday-h"><b>${WD_LONG[wd]}, ${fmtLong(sel.date)}</b><span>${pctTxt(sel.pct)}</span></div>
+    ${sel.date > t ? '<p class="muted small">Esse dia ainda não chegou.</p>' : ''}${rows || '<p class="muted small">Dia livre: nada para cumprir.</p>'}
+    <button type="button" class="tbtn" data-act="open-day" data-date="${sel.date}">Abrir ${sel.date === t ? 'hoje' : WD_SHORT[wd]} ›</button></div></section>`;
+
+  h += `<section class="card">${cardH('🧭', 'Por área')}${AREAS.map(a => progRow(a.label, st.areas[a.id], a.color)).join('')}</section>`;
 
   const weeks = state.history.slice(-11);
-  const labels = [...weeks.map(w => fmtBR(w.start)), 'Atual'];
-  const series = [{ name: 'Geral', color: 'var(--primary)', w: 3, values: [...weeks.map(w => w.summary.overall), st.overall] },
-    ...AREAS.map(a => ({ name: a.label, color: a.color, w: 1.5, o: .75, values: [...weeks.map(w => w.summary.areas?.[a.id] ?? null), st.areas[a.id]] }))];
-  h += `<section class="card">${cardH('📈', 'Evolução semanal')}${weeks.length ? '' : '<p class="muted small">A linha aparece a partir da 2ª semana. Use “Nova semana” no domingo à noite ou na segunda.</p>'}
-    ${svgLines(labels, series)}<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')}</div></section>`;
+  h += `<section class="card">${cardH('📈', 'Evolução semanal')}`;
+  if (!weeks.length) h += `<p class="muted small">O gráfico aparece quando houver 2 semanas para comparar. No domingo à noite (ou na segunda), toque em <b>Começar nova semana</b> na aba Semana.</p>`;
+  else {
+    const labels = [...weeks.map(w => fmtBR(w.start)), 'Atual'];
+    const series = [{ name: 'Geral', color: 'var(--primary)', w: 3, values: [...weeks.map(w => w.summary.overall), st.overall] },
+      ...AREAS.map(a => ({ name: a.label, color: a.color, w: 1.5, o: .75, values: [...weeks.map(w => w.summary.areas?.[a.id] ?? null), st.areas[a.id]] }))];
+    h += `${svgLines(labels, series)}<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')}</div>`;
+  }
+  h += `</section>`;
 
   const sMap = streakMap(), live = liveHabitMap();
-  const dates = weekDates();
   h += `<section class="card">${cardH('🔥', 'Hábitos e sequências')}<div style="overflow-x:auto"><table class="heat">
     <thead><tr><th scope="col" class="sr-only">Hábito</th>${dates.map(d => `<th scope="col">${WD_SHORT[weekdayIdx(d)][0]}</th>`).join('')}<th scope="col">🔥</th></tr></thead><tbody>`;
   state.habits.filter(x => x.enabled).forEach(hb => {
@@ -1588,25 +1614,28 @@ function renderHistory() {
     </tbody></table><p class="muted small">Δ = diferença em pontos percentuais entre a semana atual e a anterior.</p></section>`;
 
   const best = hist.reduce((b, w) => (w.summary.overall ?? -1) > (b.summary.overall ?? -1) ? w : b, hist[0]);
-  h += `<p class="muted small">🏆 Melhor semana: ${fmtBR(best.start)}–${fmtBR(best.end)} (${pctTxt(best.summary.overall)}) · ${hist.length} semana${hist.length > 1 ? 's' : ''} arquivada${hist.length > 1 ? 's' : ''}</p>`;
+  h += `<h3 class="sec-h">Semanas anteriores</h3><div class="hist-list">`;
   hist.slice().reverse().forEach((w, ri) => {
-    const idx = hist.length - 1 - ri, s = w.summary;
-    h += `<details class="sec"><summary>${fmtBR(w.start)} – ${fmtBR(w.end)}<span class="muted" style="margin-left:auto">${pctTxt(s.overall)}</span></summary><div class="inner">
+    const idx = hist.length - 1 - ri, s = w.summary, open = ui.histOpen.has(idx), days = (w.days || []).filter(d => d?.date);
+    h += `<div class="hist-item${open ? ' open' : ''}"><button type="button" class="hist-row" data-act="hist-open" data-idx="${idx}" data-fk="hist-${idx}" aria-expanded="${open}"
+      aria-label="Semana ${fmtBR(w.start)} a ${fmtBR(w.end)}: ${pctTxt(s.overall)}${w === best ? ', melhor semana' : ''}">
+      <span class="hr-t"><b>${fmtBR(w.start)} – ${fmtBR(w.end)}</b><small>${w === best ? '🏆 Melhor semana · ' : ''}${s.goals?.done ?? 0}/${s.goals?.total ?? 0} metas</small></span>
+      ${dayBars(days, { mini: true })}<span class="hr-v">${pctTxt(s.overall)}</span><span class="chev" aria-hidden="true"></span></button>`;
+    if (open) h += `<div class="hist-detail">
       ${AREAS.map(a => progRow(a.label, s.areas?.[a.id], a.color)).join('')}
-      ${svgBars((w.days || []).map(d => ({ label: WD_SHORT[weekdayIdx(d.date)], sub: fmtBR(d.date), value: d.pct })))}
+      ${dayBars(days, { label: `Dias da semana de ${fmtBR(w.start)}` })}
       <div class="sub-h">Metas (${s.goals?.done ?? 0}/${s.goals?.total ?? 0})</div>
       <ul class="small">${(w.goals || []).map(g => `<li>${g.done ? '✅' : '⬜'} ${esc(g.text)}${g.metric ? ` <span class="muted">(${esc(g.metric)})</span>` : ''}</li>`).join('')}</ul>
       <div class="sub-h">Hábitos (dias cumpridos)</div>
       <ul class="small">${(w.habits || []).map(hb => {
-        const vals = (w.days || []).map(d => d.habitDone?.[hb.id]).filter(v => v !== null && v !== undefined);
+        const vals = days.map(d => d.habitDone?.[hb.id]).filter(v => v !== null && v !== undefined);
         return `<li>${esc(hb.icon)} ${esc(hb.label)}: ${vals.filter(Boolean).length}/${vals.length}</li>`;
       }).join('')}</ul>
-      <button type="button" class="btn sm danger" data-act="del-history" data-idx="${idx}">Remover do histórico</button>
-    </div></details>`;
+      <button type="button" class="btn sm danger" data-act="del-history" data-idx="${idx}">Remover do histórico</button></div>`;
+    h += `</div>`;
   });
-  return h;
+  return h + `</div><p class="muted small foot">${hist.length} semana${hist.length > 1 ? 's' : ''} arquivada${hist.length > 1 ? 's' : ''}</p>`;
 }
-
 /* ============================== Editor ============================== */
 function getList(key, create) {
   const [kind, arg] = key.split(/:(.*)/s);
@@ -2007,11 +2036,17 @@ const actions = {
   'reset-all': () => {
     if (!confirm('Apagar TODOS os dados deste aparelho? Exporte um backup antes, se quiser.')) return;
     if (!confirm('Tem certeza? Isso não pode ser desfeito.')) return;
-    [STORAGE_KEY, BACKUP_KEY, SNOOZE_KEY].forEach(k => localStorage.removeItem(k)); hydrate(null); ui.day = defaultDay(); ui.edPage = null; ui.editing = {}; commit(); toast('Dados apagados');
+    [STORAGE_KEY, BACKUP_KEY, SNOOZE_KEY].forEach(k => localStorage.removeItem(k)); hydrate(null); ui.day = defaultDay(); ui.edPage = null; ui.editing = {}; ui.histOpen.clear(); commit(); toast('Dados apagados');
   },
+  'prog-day': el => { ui.progDay = el.dataset.date; render(); },
+  'hist-open': el => { const k = Number(el.dataset.idx); if (!ui.histOpen.delete(k)) ui.histOpen.add(k); render(); },
   'del-history': el => {
     if (!confirm('Remover esta semana do histórico?')) return;
-    state.history.splice(Number(el.dataset.idx), 1); commit(); toast('Semana removida do histórico');
+    const i = Number(el.dataset.idx);
+    state.history.splice(i, 1); ui.histOpen.clear(); commit(); toast('Semana removida do histórico');
+    // o foco vai para a semana de baixo na lista (a mais antiga seguinte) ou, se era a última, para a de cima; sem semanas, para o segmento Histórico
+    const n = state.history.length;
+    (n ? app.querySelector(`[data-act="hist-open"][data-idx="${Math.max(i - 1, 0)}"]`) : app.querySelector('[data-act="seg-prog"][data-v="historico"]'))?.focus({ preventScroll: true });
   },
   'snooze-backup': () => { localStorage.setItem(SNOOZE_KEY, todayISO()); render(); },
   'dismiss-changelog': () => { state.seenChangelog = CONFIG.configVersion; commit(); },
@@ -2416,7 +2451,7 @@ document.getElementById('importFile').addEventListener('change', async e => {
     const s = sanitizeState(data?.app === 'painel-semanal' ? data.state : data);
     if (!s) throw new Error('formato');
     if (!confirm(`Importar backup com a semana ${fmtBR(s.week.start)} e ${s.history.length} semana(s) no histórico? Os dados atuais serão substituídos.`)) return;
-    hydrate(s); ui.day = defaultDay(); ui.editing = {}; applyTheme(); commit(); toast('Backup importado ✔');
+    hydrate(s); ui.day = defaultDay(); ui.editing = {}; ui.histOpen.clear(); applyTheme(); commit(); toast('Backup importado ✔');
   } catch (err) {
     toast('Arquivo inválido. Use um JSON exportado pelo painel.');
   }
