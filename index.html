@@ -30,7 +30,7 @@ const CONFIG = {
   weekStart: '2026-10-26', // segunda-feira da semana atual
 
   // Lista curta do que mudou nesta versão (aparece uma vez no app)
-  changelog: ['🎯 Contagem regressiva da prova AWS na tela Hoje. Ajuste a data em Editar → Preferências quando marcar o exame.'],
+  changelog: ['🎯 Contagem regressiva da prova AWS na tela Hoje. Ajuste a data em Ajustes → Preferências quando marcar o exame.'],
 
   settings: {
     workStartTime: '08:00',     // horário de chegada no trabalho
@@ -106,7 +106,7 @@ const CONFIG = {
     { id: 'h-estudo',     icon: '📚', label: 'Estudar pelo menos 3 h',  type: 'study', when: 'study',    enabled: true },
     { id: 'h-acordar',    icon: '⏰', label: 'Acordar cedo',            type: 'wake',  when: 'all',      enabled: true },
     { id: 'h-comida',     icon: '🥗', label: 'Comer saudável',          type: 'check', when: 'all',      enabled: true },
-    // Extras sugeridos (ative/desative em Editar → Hábitos)
+    // Extras sugeridos (ative/desative em Ajustes → Hábitos)
     { id: 'h-planejar',   icon: '📝', label: 'Planejar o dia (5 min)',          type: 'check', when: 'all', enabled: true, extra: true },
     { id: 'h-leitura',    icon: '📖', label: 'Ler 20 minutos',                  type: 'check', when: 'all', enabled: true, extra: true },
     { id: 'h-sem-celular',icon: '📵', label: 'Sem celular 1 h antes de dormir', type: 'check', when: 'all', enabled: true, extra: true }
@@ -280,16 +280,18 @@ button.check:active .box > svg { transform: scale(.86); }
 .prog { display: grid; grid-template-columns: 84px 1fr 46px; align-items: center; gap: 10px; font-size: 15px; margin: 8px 0; }
 .prog .v { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rings { flex: none; display: block; overflow: visible; }
-.hero { display: flex; align-items: center; gap: 22px; padding: 20px 2px 6px; }
-.hero .rings { width: 132px; height: 132px; }
+.hero { display: flex; align-items: center; gap: 20px; padding: 18px 2px 4px; }
+.hero .rings { width: 104px; height: 104px; }
 .hero-k { font-size: 15px; font-weight: 500; color: var(--muted); }
-.big { font-size: 52px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; display: block; }
+.big { font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; display: block; }
 .hero .sub { font-size: 15px; color: var(--muted); margin-top: 2px; }
-.legend4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 14px; padding-top: 12px; border-top: .5px solid var(--sep); text-align: center; }
-.legend4 .lg > :first-child { display: block; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
-.legend4 .lg.na > :first-child { font-size: 15px; line-height: 1.65; color: var(--muted); }
-.legend4 .lg > :last-child { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; color: var(--muted); }
-.legend4 i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.pill { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 12px; background: var(--fill); font-size: 15px; font-weight: 500; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.pill b { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pill.na b { font-weight: 500; font-size: 14px; color: var(--muted); }
+.ah .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.ah .cnt + .tbtn { margin-left: 4px; }
 
 /* ---------- faixa da semana (estilo Fitness/Calendário) ---------- */
 .chips { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 0 -4px 16px; }
@@ -338,13 +340,43 @@ details.opening > .inner { animation: fadein .4s cubic-bezier(.2, .8, .2, 1); }
 .goal-area i { width: 8px; height: 8px; border-radius: 50%; }
 
 /* ---------- gráficos ---------- */
-.donut { margin: 0; text-align: center; }
-.donut svg { width: 100%; max-width: 92px; display: block; margin: 0 auto; }
-.donut .track { fill: none; stroke: var(--track); stroke-width: 11; }
-.donut .arc { fill: none; stroke-width: 11; stroke-linecap: round; transition: stroke-dasharray .5s ease; }
-.donut .donut-txt { font-size: 19px; font-weight: 700; fill: var(--text); }
-.donut figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 600; }
-.donut-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+/* ---------- Progresso: cartões de resumo, barras por dia e histórico ---------- */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 20px; }
+.stat { background: var(--card); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+.stat-k { font-size: 13px; font-weight: 600; color: var(--muted); }
+.stat-v { font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stat-s { font-size: 13px; color: var(--muted); }
+.dbars { display: flex; align-items: stretch; gap: 6px; height: 170px; margin: 6px 0 4px; }
+.dbar {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0;
+  border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: 12px; font-weight: 600; transition: background .2s;
+}
+button.dbar:active { background: var(--fill); }
+.dbar.sel { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); }
+.dbar.today .dbar-l { color: var(--today); }
+.dbar-v { font-variant-numeric: tabular-nums; color: var(--text); }
+.dbar-col { flex: 1; width: 62%; max-width: 30px; display: flex; align-items: flex-end; border-radius: 7px; background: var(--track); overflow: hidden; }
+.dbar-fill { display: block; width: 100%; border-radius: 7px; background: color-mix(in srgb, var(--primary) 55%, var(--track)); transition: height .45s cubic-bezier(.2, .8, .2, 1); }
+.dbar.sel .dbar-fill, .dbar.today .dbar-fill { background: var(--primary); }
+.dbar.future .dbar-col { background: none; box-shadow: inset 0 0 0 1px var(--sep); }
+.dbars.mini { height: 26px; width: 70px; flex: none; gap: 3px; margin: 0; }
+.dbars.mini .dbar { padding: 0; }
+.dbars.mini .dbar-col { width: 100%; border-radius: 3px; }
+.dbars.mini .dbar-fill { border-radius: 3px; background: var(--primary); }
+.dday { border-top: .5px solid var(--sep); margin-top: 8px; padding-top: 10px; }
+.dday-h { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; margin-bottom: 4px; }
+.dday-h span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dday .tbtn { display: block; margin: 6px 0 0 auto; }
+.hist-list { background: var(--card); border-radius: var(--radius); overflow: hidden; margin: 0 0 12px; }
+.hist-item + .hist-item { border-top: .5px solid var(--sep); }
+.hist-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 16px; border: 0; background: none; text-align: left; font-size: 16px; }
+.hist-row:active { background: var(--fill); }
+.hist-row .hr-t { flex: 1; min-width: 0; }
+.hist-row .hr-t small { display: block; color: var(--muted); font-size: 13px; }
+.hist-row .hr-v { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 42px; text-align: right; }
+.hist-row .chev { transition: transform .25s; }
+.hist-item.open .hist-row .chev { transform: rotate(90deg); }
+.hist-detail { padding: 0 16px 14px; }
 .chart { width: 100%; height: auto; display: block; }
 .chart .grid { stroke: var(--sep); stroke-width: 1; stroke-dasharray: 3 4; }
 .chart .axis { fill: var(--muted); font-size: 10px; font-weight: 500; }
@@ -368,6 +400,26 @@ table.cmp th { font-size: 13px; color: var(--muted); font-weight: 600; }
 table.cmp tr:last-child td { border-bottom: 0; }
 table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
 .up { color: var(--ok-text); font-weight: 700; } .down { color: var(--danger-text); font-weight: 700; }
+
+/* ---------- controle segmentado (estilo iOS) ---------- */
+.seg {
+  position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 2px; margin: 0 0 18px;
+  border-radius: 10px; background: var(--fill); isolation: isolate;
+}
+.seg::before {
+  content: ""; position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n));
+  border-radius: 8px; background: var(--card); box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .04);
+  transform: translateX(calc(var(--i) * 100%)); transition: transform .32s cubic-bezier(.3, .8, .3, 1);
+}
+[data-theme="dark"] .seg::before { background: #636366; }
+.seg button {
+  min-height: 34px; border: 0; background: none; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--text);
+  transition: opacity .15s;
+}
+.seg button[aria-pressed="true"] { font-weight: 600; }
+.seg button:active { opacity: .55; }
+.group { background: var(--card); border-radius: var(--radius); padding: 12px; margin: 0 0 22px; }
+.group > .seg { margin: 0; }
 
 /* ---------- avisos ---------- */
 .banner {
@@ -407,12 +459,6 @@ details.sec > summary::after {
 details.sec[open] > summary::after { transform: rotate(45deg); }
 details.sec[open] > summary { border-bottom: .5px solid var(--sep); }
 details.sec > .inner { padding: 6px 16px 16px; }
-.ed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 0; border-bottom: .5px solid var(--sep); }
-.ed-row:last-of-type { border-bottom: 0; }
-.ed-row input[type=text], .ed-row select { min-width: 0; }
-.ed-row input[type=text]:not(.ico-in) { order: -1; flex: 1 1 100%; }
-.ed-row .ico-in { width: 56px; flex: none; text-align: center; }
-.ed-row .push { margin-left: auto; }
 input[type=text], input[type=time], input[type=number], input[type=password], select {
   min-height: 44px; border: 0; border-radius: 10px; background: var(--fill); padding: 0 12px; font-size: 17px;
 }
@@ -428,16 +474,9 @@ input[type=text], input[type=time], input[type=number], input[type=password], se
 select { -webkit-appearance: none; appearance: none; padding-right: 30px;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
-.ed-btn {
-  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--fill); color: var(--primary);
-  font-size: 18px; padding: 0; display: grid; place-items: center;
-}
-.ed-btn:disabled { opacity: .3; cursor: default; }
-.ed-btn.del { color: var(--danger-text); background: color-mix(in srgb, var(--danger) 13%, transparent); }
 .add-form { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .card > .stack > .add-form { padding: 6px 16px 4px; margin: 0; }
 .add-form input[type=text] { flex: 1 1 150px; }
-.add-form .ico-in { flex: 0 0 56px; text-align: center; }
 .sub-h { font-weight: 600; margin: 16px 0 4px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; }
 .sub-h:first-child { margin-top: 4px; }
 .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: .5px solid var(--sep); }
@@ -454,12 +493,71 @@ select { -webkit-appearance: none; appearance: none; padding-right: 30px;
 .switch[aria-pressed="true"] { background-color: var(--ok); }
 .switch[aria-pressed="true"]::after { transform: translateX(20px); }
 
+/* ---------- Ajustes: navegação e listas editáveis ---------- */
+.nav-list, .lr-list { background: var(--card); border-radius: var(--radius); margin: 0 0 22px; overflow: hidden; }
+.nav-row, .lr-main, .lr-add {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 16px;
+  border: 0; background: none; text-align: left; font-size: 17px; transition: background .15s;
+}
+.nav-row:active, .lr-main:active, .lr-add:active { background: var(--fill); }
+.nav-row + .nav-row::before, .lr + .lr::before, .lr + .lr-add::before {
+  content: ""; position: absolute; top: 0; left: 60px; right: 0; height: .5px; background: var(--sep);
+}
+.nav-row .nr-t { flex: 1; min-width: 0; }
+.nav-row .nr-d { color: var(--muted); }
+.lr { position: relative; display: flex; align-items: center; background: var(--card); transition: transform .2s cubic-bezier(.2, .9, .3, 1); }
+.lr-list:not(:has(.lr-ico)) .lr + .lr::before, .lr-list:not(:has(.lr-ico)) .lr + .lr-add::before { left: 16px; }
+.lr-list.editing .lr + .lr::before { left: 96px; }
+.lr-list.editing:not(:has(.lr-ico)) .lr + .lr::before { left: 52px; }
+.lr-main { flex: 1; min-width: 0; }
+.lr-ico { flex: none; width: 32px; text-align: center; font-size: 20px; }
+.lr-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lr-t small { display: block; color: var(--muted); font-size: 14px; margin-top: 1px; }
+.lr .switch { margin-right: 6px; }
+.lr-empty { margin: 0; padding: 14px 16px; }
+.lr-add { color: var(--primary); }
+.lr-add .plus { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.lr-add .plus::before, .lr-add .plus::after { background: var(--primary); }
+.lr-del { flex: none; position: relative; width: 22px; height: 22px; margin-left: 14px; border: 0; border-radius: 50%; background: var(--danger); padding: 0; }
+.lr-del::after { content: ""; position: absolute; left: 5px; right: 5px; top: 50%; height: 2.4px; margin-top: -1.2px; border-radius: 2px; background: #fff; }
+.lr-del::before { content: ""; position: absolute; inset: -11px; } /* área de toque de 44px */
+.lr-grip {
+  flex: none; width: 48px; min-height: 50px; border: 0; padding: 0; touch-action: none; cursor: grab;
+  background: linear-gradient(var(--ring-off), var(--ring-off)) center calc(50% - 6px) / 20px 2px no-repeat,
+              linear-gradient(var(--ring-off), var(--ring-off)) center / 20px 2px no-repeat,
+              linear-gradient(var(--ring-off), var(--ring-off)) center calc(50% + 6px) / 20px 2px no-repeat;
+}
+.lr.lift { z-index: 3; transition: none; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); border-radius: 10px; }
+.card .lr-list { background: none; border-radius: 0; margin: 0; }
+.pg-note { margin: 0 4px 14px; }
+.foot { text-align: center; }
+.back-btn {
+  position: fixed; z-index: 16; top: calc(4px + env(safe-area-inset-top)); left: max(4px, env(safe-area-inset-left), calc(50% - 384px));
+  display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 8px; border: 0; background: none; color: var(--primary); font-size: 17px;
+}
+.back-btn svg { width: 12px; height: 21px; }
+.back-btn[hidden] { display: none; }
+.back-btn:active { opacity: .5; }
+body.has-back header.top { padding-top: calc(42px + env(safe-area-inset-top)); }
+body.has-back #weekRange { display: none; }
+.frow input.sw-in { flex: none; margin-left: auto; }
+.sw-in {
+  -webkit-appearance: none; appearance: none; position: relative; width: 51px; height: 31px; border-radius: 99px; margin: 0;
+  background: var(--fill2); transition: background-color .25s;
+}
+.sw-in::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16); transition: transform .25s cubic-bezier(.3, .7, .3, 1.2);
+}
+.sw-in:checked { background: var(--ok); }
+.sw-in:checked::after { transform: translateX(20px); }
+
 /* ---------- toast e folha (sheet) ---------- */
 #toast {
   position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top)); transform: translate(-50%, -16px) scale(.96);
   background: var(--card); color: var(--text); padding: 12px 20px; border-radius: 99px; font-size: 15px; font-weight: 600;
   box-shadow: var(--shadow-pop); opacity: 0; pointer-events: none; transition: opacity .25s, transform .3s cubic-bezier(.2, .9, .3, 1.2);
-  z-index: 50; max-width: 90vw; text-align: center;
+  z-index: 50; width: max-content; max-width: 90vw; text-align: center;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
 dialog {
@@ -481,6 +579,63 @@ dialog label.opt input { width: 24px; height: 24px; flex: none; accent-color: va
 dialog .actions { display: grid; gap: 8px; }
 dialog .actions .btn { min-height: 52px; border-radius: 14px; }
 dialog .actions .primary { order: -1; }
+#toast.has-act { display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 20px; }
+#toast.has-act.show { pointer-events: auto; }
+.toast-act { border: 0; border-radius: 99px; min-height: 36px; padding: 0 14px; background: var(--fill); color: var(--primary); font-size: 15px; font-weight: 600; }
+
+/* ---------- folha de item ---------- */
+#itemForm { gap: 16px; }
+.sheet-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; }
+.sheet-bar h2 { grid-column: 2; grid-row: 1; font-size: 17px !important; font-weight: 600 !important; text-align: center; }
+.sheet-bar button { grid-row: 1; min-height: 44px; border: 0; background: none; color: var(--primary); font-size: 17px; padding: 0; }
+.sheet-bar .bar-x { grid-column: 1; justify-self: start; }
+.sheet-bar .bar-ok { grid-column: 3; justify-self: end; font-weight: 600; }
+fieldset.seg { border: 0; margin: 0; min-inline-size: 0; }
+.seg-r { --i: 0; }
+.seg-r:has(input[value="event"]:checked) { --i: 1; }
+.seg-r label { position: relative; display: grid; place-items: center; min-height: 34px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.seg-r label:has(:checked) { font-weight: 600; }
+.seg-r input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg-r label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: -2px; }
+.form-g { background: var(--card); border-radius: 12px; }
+.frow { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 4px 4px 4px 16px; }
+.frow + .frow { border-top: .5px solid var(--sep); }
+.frow > span { flex: none; width: 74px; }
+.frow input, .frow select { flex: 1; min-width: 0; background-color: transparent; text-align: right; }
+.frow input:focus-visible, .frow select:focus-visible { outline: none; }
+.frow:focus-within { background: var(--fill); }
+.frow:first-child { border-radius: 12px 12px 0 0; } .frow:last-child { border-radius: 0 0 12px 12px; }
+.frow select { text-align-last: right; }
+#itemForm:not([data-kind="event"]) .ev-only { display: none; }
+.form-note { padding: 0 16px; margin-top: -8px !important; }
+
+/* ---------- Hoje: agenda, ocultar concluídos e deslizar para apagar ---------- */
+.add-btn { position: fixed; z-index: 16; top: calc(4px + env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right), calc(50% - 372px)); width: 36px; height: 36px; margin: 0; }
+.add-btn svg { width: 20px; height: 20px; }
+.add-btn[hidden] { display: none; }
+.list-tools { display: flex; align-items: center; margin: 2px 0 4px; }
+.list-tools .sec-h { margin: 0; }
+.list-tools .tbtn { font-size: 15px; min-height: 36px; padding-right: 16px; }
+.card > .stack > .done-note { padding: 10px 16px 2px; font-size: 14px; color: var(--muted); }
+.card.agenda { --accent: var(--primary); }
+.ag-row { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 10px 16px; border: 0; background: var(--card); text-align: left; transition: background .15s; }
+.ag-row:active { background: var(--fill); }
+.ag-t { flex: none; width: 48px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.ag-x { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ag-row.next .ag-t { color: var(--primary); }
+.ag-row.next .ag-x { font-weight: 600; }
+.ag-row.past .ag-x, .ag-row.past .ag-t { color: var(--muted); opacity: .75; }
+.ag-row::after { content: ""; position: absolute; left: 78px; right: 0; bottom: 0; height: .5px; background: var(--sep); }
+.swipe { position: relative; overflow: hidden; }
+.swipe-fg { position: relative; z-index: 2; background: var(--card); touch-action: pan-y; transition: transform .32s cubic-bezier(.2, .9, .3, 1); }
+.swipe-fg.drag { transition: none; }
+.swipe.open .swipe-fg, .swipe:has(.swipe-del:focus-visible) .swipe-fg { transform: translateX(-88px); }
+.swipe.two.open .swipe-fg, .swipe.two:has(.swipe-act:focus-visible) .swipe-fg { transform: translateX(-176px); }
+.swipe-del { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding: 0 18px; border: 0; background: var(--danger); color: #fff; font-size: 15px; font-weight: 600; }
+.swipe-edit { position: absolute; top: 0; bottom: 0; right: 88px; z-index: 1; width: 88px; border: 0; background: #8e8e93; color: #fff; font-size: 15px; font-weight: 600; }
+.swipe .check::after { display: block; }
+.swipe:last-child .check::after, .swipe:last-child .ag-row::after { display: none; }
+@keyframes leave { to { min-height: 0; max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; } }
 
 /* ---------- animações ---------- */
 /* check: o anel se completa → preenche → ✓ é desenhado → quiquezinho + onda */
@@ -507,6 +662,11 @@ dialog .actions .primary { order: -1; }
 .check.unpop .box .o { animation: unfill .3s ease; }
 .check.unpop .box > svg { animation: shrink .35s cubic-bezier(.3, .7, .3, 1.4); }
 .counter-row.reach { animation: flash 1.1s .4s ease-out backwards; }
+/* "Ocultar concluídos": o item marcado faz o ✓ e depois recolhe */
+.check.leaving { max-height: 90px; overflow: hidden; }
+.check.pop.leaving { animation: flash 1s ease-out, leave .35s .75s cubic-bezier(.4, 0, .6, 1) forwards; }
+.counter-row.leaving { max-height: 140px; overflow: hidden; animation: leave .35s 1.3s cubic-bezier(.4, 0, .6, 1) forwards; }
+.counter-row.reach.leaving { animation: flash 1.1s .4s ease-out backwards, leave .35s 1.3s cubic-bezier(.4, 0, .6, 1) forwards; }
 
 /* anel fechou 100% → pulinho e ✓ aparece */
 @keyframes burst { 40% { transform: scale(1.2); } 75% { transform: scale(.96); } }
@@ -526,17 +686,15 @@ main.anim > :nth-child(6) { animation-delay: .25s; } main.anim > :nth-child(n+7)
 /* troca de dia: desliza pro lado certo */
 @keyframes slideL { from { opacity: 0; transform: translateX(28px); } }
 @keyframes slideR { from { opacity: 0; transform: translateX(-28px); } }
-main.slide-l > :not(.chips) { animation: slideL .42s cubic-bezier(.2, .8, .2, 1) both; }
-main.slide-r > :not(.chips) { animation: slideR .42s cubic-bezier(.2, .8, .2, 1) both; }
+main.slide-l > :not(.chips, .seg) { animation: slideL .42s cubic-bezier(.2, .8, .2, 1) both; }
+main.slide-r > :not(.chips, .seg) { animation: slideR .42s cubic-bezier(.2, .8, .2, 1) both; }
 main.slide-l > :nth-child(3), main.slide-r > :nth-child(3) { animation-delay: .04s; }
 main.slide-l > :nth-child(n+4), main.slide-r > :nth-child(n+4) { animation-delay: .08s; }
 /* gráficos crescem ao abrir */
 @keyframes growY { from { transform: scaleY(0); } }
 @keyframes draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
-@keyframes donutIn { from { stroke-dasharray: 0 999; } }
-main.anim .chart rect { transform-box: fill-box; transform-origin: bottom; animation: growY .8s .15s cubic-bezier(.2, .8, .2, 1) both; }
+main.anim .dbar-fill { transform-origin: bottom; animation: growY .8s .15s cubic-bezier(.2, .8, .2, 1) both; }
 main.anim .chart polyline { stroke-dasharray: 1000; animation: draw 1.4s .2s ease-out both; }
-main.anim .donut .arc { animation: donutIn 1s .15s cubic-bezier(.2, .8, .2, 1) both; }
 /* folha e fundo */
 @keyframes sheetOut { to { transform: translateY(100%); } }
 @keyframes fade { from { opacity: 0; } }
@@ -554,11 +712,12 @@ dialog.closing::backdrop { animation: fadeOut .23s ease forwards; }
 <body>
 <div class="navbar blur" aria-hidden="true"><span id="navTitle"></span></div>
 <header class="top">
+  <button type="button" class="back-btn" id="backBtn" hidden><svg viewBox="0 0 12 21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10.5 10 19"/></svg>Ajustes</button>
   <div class="grow">
     <div class="eyebrow" id="weekRange"></div>
     <h1 id="pageTitle">Painel Semanal</h1>
   </div>
-  <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema"></button>
+  <button type="button" class="icon-btn add-btn" id="addBtn" aria-label="Adicionar tarefa ou compromisso"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </header>
 
 <main id="app" aria-live="off"></main>
@@ -566,14 +725,14 @@ dialog.closing::backdrop { animation: fadeOut .23s ease forwards; }
 <nav class="tabs blur" aria-label="Navegação principal">
   <button type="button" data-tab="dia"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Hoje</button>
   <button type="button" data-tab="semana"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.2" y="4.5" width="17.6" height="16" rx="3.5"/><path d="M3.2 9.5h17.6M8 2.8v3.4M16 2.8v3.4"/><circle cx="8" cy="13.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="13.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="13.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="8" cy="17.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor" stroke="none"/></svg>Semana</button>
-  <button type="button" data-tab="graficos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="12" width="4.2" height="9" rx="1.6"/><rect x="9.9" y="7" width="4.2" height="14" rx="1.6"/><rect x="16.8" y="3" width="4.2" height="18" rx="1.6"/></svg>Gráficos</button>
-  <button type="button" data-tab="historico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/><path d="M3.4 3.6v4.2h4.2"/><path d="M12 7.6V12l3 2"/></svg>Histórico</button>
-  <button type="button" data-tab="editar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6.5h9M18 6.5h2M4 12h3M12 12h8M4 17.5h11"/><circle cx="15.5" cy="6.5" r="2.4"/><circle cx="9.5" cy="12" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/></svg>Editar</button>
+  <button type="button" data-tab="progresso"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="12" width="4.2" height="9" rx="1.6"/><rect x="9.9" y="7" width="4.2" height="14" rx="1.6"/><rect x="16.8" y="3" width="4.2" height="18" rx="1.6"/></svg>Progresso</button>
+  <button type="button" data-tab="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6.5h9M18 6.5h2M4 12h3M12 12h8M4 17.5h11"/><circle cx="15.5" cy="6.5" r="2.4"/><circle cx="9.5" cy="12" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/></svg>Ajustes</button>
 </nav>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="newWeekDlg" aria-labelledby="nwTitle"><form method="dialog" class="dlg" id="newWeekForm"></form></dialog>
+<dialog id="itemDlg" aria-labelledby="itTitle"><form method="dialog" class="dlg" id="itemForm"></form></dialog>
 <input type="file" id="importFile" class="sr-only" tabindex="-1" aria-hidden="true">
 
 <script>
@@ -615,7 +774,8 @@ const num = n => Number(n || 0).toLocaleString('pt-BR', { maximumFractionDigits:
 
 /* ============================== Estado ============================== */
 let state = null;
-const ui = { tab: 'dia', day: null, editing: {}, open: new Set(['ed-metas']), pop: null, swWaiting: null };
+const ui = { tab: 'dia', day: null, editing: {}, open: new Set(), pop: null, swWaiting: null, prog: 'graficos', scroll: {}, edPage: null, edScroll: 0, progDay: null, histOpen: new Set() };
+let reo = null; // arraste em andamento na alça de reordenar
 
 function buildWeek(start) {
   const days = {};
@@ -708,7 +868,7 @@ function sNum(v, min, max, def) {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
 }
 const sPct = v => v == null ? null : sNum(v, 0, 1, null);
-const sTime = (v, def) => typeof v === 'string' && /^\d{2}:\d{2}$/.test(v) ? v : def;
+const sTime = (v, def) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : def;
 const sDays = (v, def) => Array.isArray(v) ? [...new Set(v.filter(x => Number.isInteger(x) && x >= 0 && x <= 6))] : clone(def);
 const sObj = (v, fix) => {
   const out = {};
@@ -742,6 +902,8 @@ const fixGoal = g => {
   if ('metric' in g && typeof g.metric !== 'string') delete g.metric;
 };
 const fixDemand = x => { x.done = x.done === true; };
+// horário do compromisso é opcional ("HH:MM"); inválido é descartado e o item continua sem horário
+const fixEvent = x => { if ('time' in x) { const t = sTime(x.time, ''); if (t) x.time = t; else delete x.time; } };
 const sMark = v => typeof v === 'boolean' ? v : typeof v === 'number' ? sNum(v, 0, 1000, undefined) : undefined;
 
 function sanitizeSettings(raw) {
@@ -761,6 +923,7 @@ function sanitizeSettings(raw) {
   s.examLabel = sStr(s.examLabel ?? d.examLabel);
   s.examDate = isISODate(s.examDate) || s.examDate === '' ? s.examDate : d.examDate || '';
   if (!['auto', 'light', 'dark'].includes(s.theme)) s.theme = 'auto';
+  if ('hideDone' in s) s.hideDone = s.hideDone === true;
   return s;
 }
 
@@ -774,7 +937,7 @@ function sanitizeDay(raw) {
     study: sObj(raw.study, v => sNum(v, 0, 24, undefined)),
     gamePlayed: sNum(raw.gamePlayed, 0, 1440, 0),
     demands: sList(raw.demands, fixDemand),
-    events: sList(raw.events),
+    events: sList(raw.events, fixEvent),
     fixedOverride: Array.isArray(raw.fixedOverride) ? sList(raw.fixedOverride) : null
   };
 }
@@ -1054,20 +1217,20 @@ function bar(p, color = 'var(--primary)', label = '', cls = '', key = '') {
 function progRow(label, p, color) {
   return `<div class="prog"><span>${esc(label)}</span>${bar(p, color, label)}<span class="v">${pctTxt(p)}</span></div>`;
 }
-function donut(p, color, label) {
-  const r = 38, c = 2 * Math.PI * r, v = p == null ? 0 : clamp01(p);
-  return `<figure class="donut"><svg viewBox="0 0 100 100" role="img" aria-label="${esc(label)}: ${pctTxt(p)}">
-    <circle cx="50" cy="50" r="${r}" class="track"/>
-    <circle cx="50" cy="50" r="${r}" class="arc" style="stroke:${color}" stroke-dasharray="${(c * v).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 50 50)"/>
-    <text x="50" y="57" text-anchor="middle" class="donut-txt">${pctTxt(p)}</text></svg>
-    <figcaption>${esc(label)}</figcaption></figure>`;
-}
 // Bolinha de marcar: o anel .p "se completa" e depois o ✓ é desenhado (ver .pop no CSS).
 const BOX = `<span class="box" aria-hidden="true"><svg viewBox="0 0 28 28"><circle class="o" cx="14" cy="14" r="12"/><circle class="p" cx="14" cy="14" r="12" transform="rotate(-90 14 14)"/><path class="m" d="M8.6 14.4l3.6 3.6 7.2-7.6"/></svg></span>`;
 function checkBtn({ fk, act, data = '', label, sub = '', done, extra = '' }) {
-  return `<button type="button" class="check ${done ? 'done' : ''}" data-act="${act}" ${data} data-fk="${esc(fk)}" aria-pressed="${done ? 'true' : 'false'}">
+  const leaving = done && state.settings.hideDone && fk === ui.leaving ? ' leaving' : '';
+  return `<button type="button" class="check ${done ? 'done' : ''}${leaving}" data-act="${act}" ${data} data-fk="${esc(fk)}" aria-pressed="${done ? 'true' : 'false'}">
     ${BOX}<span class="lbl">${label}${sub ? `<small>${sub}</small>` : ''}</span>${extra}</button>`;
 }
+// "Ocultar concluídos": item feito não aparece (o que acabou de ser marcado fica para animar a saída).
+function hiddenDone(done, fk, cnt) {
+  if (!done || !state.settings.hideDone || fk === ui.leaving) return false;
+  cnt.n++;
+  return true;
+}
+const doneNote = cnt => cnt.n ? `<p class="done-note">✓ ${cnt.n} ${cnt.n === 1 ? 'concluído' : 'concluídos'}</p>` : '';
 const streakBadge = n => n > 1 ? `<span class="streak" aria-label="Sequência de ${n} dias">🔥${n}</span>` : '';
 
 // Arco de progresso. Com `key`, o render() anima do valor anterior até o novo (rodinha completando).
@@ -1095,15 +1258,17 @@ function ring1(p, color, key, { sw = 13, tick = false, cls = '' } = {}) {
   return `<svg class="ring1 ${cls}${full ? ' full' : ''}" viewBox="0 0 100 100" aria-hidden="true">${trackC(r, p, color, sw)}${arcC(r, p, color, sw, key)}${tick ? `<path class="tick" d="M32 52l12 12 24-26" style="stroke:${color}"/>` : ''}</svg>`;
 }
 const numEl = (p, key, cls = '') => `<span class="${cls}"${p == null ? '' : ` data-rk="${esc(key)}" data-t="num" data-v="${p.toFixed(4)}"`}>${pctTxt(p)}</span>`;
-function legend(ap, k, notes = {}) {
-  return `<div class="legend4">${AREAS.map(a => {
+// Resumo por área em pílulas (2×2): ponto colorido, nome e % animado.
+function pills(ap, k, notes = {}) {
+  return `<div class="pills">${AREAS.map(a => {
     const p = ap[a.id];
-    return `<div class="lg${p == null ? ' na' : ''}">${p == null ? `<b>${notes[a.id] || '—'}</b>` : numEl(p, `${k}-n-${a.id}`)}<span><i style="background:${a.color}"></i>${a.label}</span></div>`;
+    return `<span class="pill${p == null ? ' na' : ''}"><i style="background:${a.color}"></i>${a.label}<b>${p == null ? (notes[a.id] || '—') : numEl(p, `${k}-n-${a.id}`)}</b></span>`;
   }).join('')}</div>`;
 }
-function areaH(d, id, title, extra = '') {
+function areaH(d, id, title, { cnt, extra = '' } = {}) {
   const a = dayAreas(d)[id];
-  return `<h3>${ring1(a.pct, AREA[id].color, `d-card-${id}`, { tick: true })}<span>${title}</span>${extra}</h3>`;
+  const c = cnt ?? (a.total ? `${a.done}/${a.total}` : '');
+  return `<h3 class="ah"><i class="dot" style="background:${AREA[id].color}" aria-hidden="true"></i><span>${title}</span>${c ? `<span class="cnt">${c}</span>` : ''}${extra}</h3>`;
 }
 const cardH = (icon, title, extra = '') => `<h3><span class="tile" aria-hidden="true">${icon}</span><span>${title}</span>${extra}</h3>`;
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -1141,17 +1306,43 @@ function renderDay() {
   const sk = d === t ? dayStreak().count : 0;
   let html = `<div class="chips" role="group" aria-label="Escolher dia">${chips}</div>`;
   html = examCountdown() + html;
-  html += `<section class="card hero-card"><div class="hero">${rings(ap, { label: 'Progresso por área', key: 'd-hero', sw: 8.5, gap: 2.2 })}
+  html += `<section class="card hero-card"><div class="hero">${rings(ap, { label: 'Progresso por área', key: 'd-hero', sw: 10, gap: 2.4 })}
       <div class="grow"><div class="hero-k">${fmtLong(d)}</div>${numEl(pct, 'd-pct', 'big donut-txt')}
         <div class="sub">${status}</div>${sk > 0 ? `<div class="streak-l">🔥 ${sk} ${sk === 1 ? 'dia seguido' : 'dias seguidos'}</div>` : ''}${d === t && widgetCfg()?.auto === false ? `<a class="w-pill" href="${esc(widgetPushURL())}" data-act="widget-push">↻ Atualizar widget</a>` : ''}</div></div>
-      ${legend(ap, 'd', { trabalho: 'Folga', saude: 'Descanso', estudos: 'Livre' })}</section>`;
+      ${pills(ap, 'd', { trabalho: 'Folga', saude: 'Descanso', estudos: 'Livre' })}</section>`;
 
-  if (day.events.length) html += `<div class="banner">📅 <b>Compromissos e prazos</b><ul>${day.events.map(e => `<li>${esc(e.text)}</li>`).join('')}</ul></div>`;
+  if (day.events.length) html += cardAgenda(d, day);
 
+  const hide = state.settings.hideDone === true;
+  html += `<div class="list-tools"><h2 class="sec-h">Checklist</h2><button type="button" class="tbtn" data-act="toggle-hide-done" data-fk="hide-done" aria-pressed="${hide ? 'true' : 'false'}">${hide ? 'Mostrar concluídos' : 'Ocultar concluídos'}</button></div>`;
   html += `<div class="grid2">${cardWork(d, wd, day)}${cardHealth(d, wd, day)}</div>`;
   html += `<div class="grid2">${cardStudy(d, wd, day)}${cardHabits(d, wd, day, sMap)}</div>`;
   if (gameCfg().enabled) html += cardGame(d, wd, day, pct);
   return html;
+}
+
+// Compromissos em ordem de horário; os sem horário vão para o fim, na ordem em que foram criados.
+const byTime = list => list.map((x, i) => [x.time || '99:99', i, x]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]).map(x => x[2]);
+const nowHM = () => { const n = new Date(); return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`; };
+
+// Linha que desliza para a esquerda e mostra "Apagar" (e "Editar", com `edit`); os botões também aparecem ao focar pelo teclado.
+function swipeRow(key, id, label, inner, edit) {
+  return `<div class="swipe${edit ? ' two' : ''}" data-key="${esc(key)}" data-id="${esc(id)}">
+    ${edit ? `<button type="button" class="swipe-act swipe-edit" data-act="edit-item" data-kind="${edit.kind}" data-date="${edit.date}" data-id="${esc(id)}" aria-label="Editar: ${esc(label)}">Editar</button>` : ''}
+    <button type="button" class="swipe-act swipe-del" data-act="del-item" data-key="${esc(key)}" data-id="${esc(id)}" aria-label="Apagar: ${esc(label)}">Apagar</button>
+    <div class="swipe-fg">${inner}</div></div>`;
+}
+
+function cardAgenda(d, day) {
+  const today = d === todayISO(), now = nowHM();
+  const next = today ? byTime(day.events).find(e => e.time && e.time >= now) : null;
+  let h = `<section class="card agenda">${cardH('📅', 'Agenda', `<span class="cnt">${day.events.length}</span>`)}<div class="stack">`;
+  byTime(day.events).forEach(e => {
+    const past = today && e.time && e.time < now, cls = e === next ? ' next' : past ? ' past' : '';
+    h += swipeRow('events:' + d, e.id, e.text, `<button type="button" class="ag-row${cls}" data-act="edit-item" data-kind="event" data-date="${d}" data-id="${esc(e.id)}" data-fk="ev-${esc(e.id)}" aria-label="${esc((e.time ? e.time + ', ' : '') + e.text)}${e === next ? ' (próximo)' : ''}. Editar">
+      <span class="ag-t">${e.time ? esc(e.time) : '—'}</span><span class="ag-x">${esc(e.text)}</span><span class="chev" aria-hidden="true"></span></button>`);
+  });
+  return h + '</div></section>';
 }
 
 function editToggle(key, label) {
@@ -1160,17 +1351,18 @@ function editToggle(key, label) {
 }
 
 function cardWork(d, wd, day) {
-  const key = 'work:' + d, editing = ui.editing[key];
-  let h = `<section class="card area-trabalho">${areaH(d, 'trabalho', 'Trabalho', editToggle(key, 'demandas'))}<div class="stack">`;
-  if (isWork(wd)) h += checkBtn({ fk: 'ontime-' + d, act: 'toggle-ontime', label: `Cheguei no horário`, sub: esc(state.settings.workStartTime), done: day.onTime });
+  const key = 'work:' + d, editing = ui.editing[key], cnt = { n: 0 };
+  let h = `<section class="card area-trabalho">${areaH(d, 'trabalho', 'Trabalho', { extra: editToggle(key, 'demandas') })}<div class="stack">`;
+  if (isWork(wd) && !hiddenDone(day.onTime, 'ontime-' + d, cnt)) h += checkBtn({ fk: 'ontime-' + d, act: 'toggle-ontime', label: `Cheguei no horário`, sub: esc(state.settings.workStartTime), done: day.onTime });
   if (editing) {
-    h += `<div class="sub-h">Demandas do dia</div>${listEditor('demands:' + d, day.demands)}`;
-    h += `<div class="sub-h">Compromissos, provas e prazos</div>${listEditor('events:' + d, day.events)}`;
+    h += listRows('demands:' + d, day.demands, { editing: true, detail: x => x.carried ? '↪ da semana anterior' : '', add: 'Nova demanda' });
   } else {
     if (!day.demands.length && !isWork(wd)) h += `<p class="muted small">Sem expediente hoje.</p>`;
     day.demands.forEach(x => {
-      h += checkBtn({ fk: 'dem-' + x.id, act: 'toggle-demand', data: `data-date="${d}" data-id="${esc(x.id)}"`, label: esc(x.text), done: x.done, sub: x.carried ? '↪ da semana anterior' : '' });
+      if (hiddenDone(x.done, 'dem-' + x.id, cnt)) return;
+      h += swipeRow('demands:' + d, x.id, x.text, checkBtn({ fk: 'dem-' + x.id, act: 'toggle-demand', data: `data-date="${d}" data-id="${esc(x.id)}"`, label: esc(x.text), done: x.done, sub: x.carried ? '↪ da semana anterior' : '' }), { kind: 'demand', date: d });
     });
+    h += doneNote(cnt);
     h += `<form class="add-form quick" data-add="demands:${d}"><span class="plus" aria-hidden="true"></span><label class="sr-only" for="qd-${d}">Nova demanda</label>
       <input type="text" id="qd-${d}" name="text" placeholder="Nova demanda" autocomplete="off" enterkeyhint="done" required>
       <button class="add-go" type="submit" aria-label="Adicionar demanda">Adicionar</button></form>`;
@@ -1179,11 +1371,11 @@ function cardWork(d, wd, day) {
 }
 
 function cardHealth(d, wd, day) {
-  const key = 'health:' + d, editing = ui.editing[key];
-  let h = `<section class="card area-saude">${areaH(d, 'saude', 'Saúde', editToggle(key, 'treinos do dia'))}<div class="stack">`;
+  const key = 'health:' + d, editing = ui.editing[key], cnt = { n: 0 };
+  let h = `<section class="card area-saude">${areaH(d, 'saude', 'Saúde', { extra: editToggle(key, 'treinos do dia') })}<div class="stack">`;
   if (editing) {
-    h += `<p class="muted small">Mudanças aqui valem só para ${WD_LONG[wd].toLowerCase()} ${fmtBR(d)}. Para mudar o padrão, use a aba Editar.</p>`;
-    h += listEditor('override:' + d, fixedFor(d));
+    h += `<p class="muted small">Mudanças aqui valem só para ${WD_LONG[wd].toLowerCase()} ${fmtBR(d)}. Para mudar o padrão, use a aba Ajustes.</p>`;
+    h += listRows('override:' + d, fixedFor(d), { editing: true, icon: true, add: 'Nova atividade' });
     if (day.fixedOverride) h += `<button type="button" class="btn sm" data-act="reset-override" data-date="${d}">Voltar ao treino padrão</button>`;
   } else if (isRest(wd)) {
     h += `<p class="rest-msg">🛌 <b>Descanso total.</b> <span class="muted">Sem treino hoje, só recuperar.</span></p>`;
@@ -1191,15 +1383,18 @@ function cardHealth(d, wd, day) {
     const fx = fixedFor(d);
     if (!fx.length) h += `<p class="muted small">Nenhuma atividade fixa hoje.</p>`;
     fx.forEach(f => {
+      if (hiddenDone(!!day.fixedDone[f.id], `fx-${d}-${f.id}`, cnt)) return;
       h += checkBtn({ fk: `fx-${d}-${f.id}`, act: 'toggle-fixed', data: `data-date="${d}" data-id="${esc(f.id)}"`, label: `${f.icon ? esc(f.icon) + ' ' : ''}${esc(f.text)}`, done: !!day.fixedDone[f.id], sub: day.fixedOverride && f === fx[0] ? 'Treino diferente do padrão' : '' });
     });
+    h += doneNote(cnt);
   }
   return h + '</div></section>';
 }
 
 function counterRow({ fk, act, data, label, value, goal, unit, done, step, p, color, key, extra = '' }) {
+  const leaving = done && state.settings.hideDone && `${fk}-row` === ui.leaving ? ' leaving' : '';
   fk = esc(fk);
-  return `<div class="counter-row ${done ? 'done' : ''}" data-fk="${fk}-row">
+  return `<div class="counter-row ${done ? 'done' : ''}${leaving}" data-fk="${fk}-row">
     <span class="box" aria-hidden="true">${ring1(p, color, key, { sw: 14, tick: true })}</span>
     <div class="lbl">${label}<small>${num(value)} / ${num(goal)} ${unit}</small>${extra}</div>
     <div class="counter">
@@ -1211,29 +1406,33 @@ function counterRow({ fk, act, data, label, value, goal, unit, done, step, p, co
 const stripTags = s => String(s).replace(/<[^>]*>/g, '');
 
 function cardStudy(d, wd, day) {
-  const free = !isStudy(wd);
-  let h = `<section class="card area-estudos">${areaH(d, 'estudos', 'Estudos', `<span class="cnt">${free ? 'dia livre' : `${num(studyTotal(day))} / ${num(studyGoal())} h`}</span>`)}<div class="stack">`;
+  const free = !isStudy(wd), cnt = { n: 0 };
+  let h = `<section class="card area-estudos">${areaH(d, 'estudos', 'Estudos', { cnt: free ? 'dia livre' : `${num(studyTotal(day))} / ${num(studyGoal())} h` })}<div class="stack">`;
   const step = Number(state.settings.studyStep) || 0.5;
   state.settings.studySplit.forEach(s => {
     const v = Number(day.study[s.id]) || 0, g = Number(s.hours) || 0;
+    if (hiddenDone(!free && v >= g, `st-${d}-${s.id}-row`, cnt)) return;
     h += counterRow({
       fk: `st-${d}-${s.id}`, act: 'study', data: `data-date="${d}" data-id="${esc(s.id)}"`, label: esc(s.label), value: v, goal: s.hours, unit: 'h',
       done: !free && v >= g, step, p: free ? (v > 0 ? 1 : null) : g ? v / g : null, color: 'var(--c-estudos)', key: `d-st-${s.id}`
     });
   });
+  h += doneNote(cnt);
   return h + '</div></section>';
 }
 
 function cardHabits(d, wd, day, sMap) {
+  const cnt = { n: 0 };
   let h = `<section class="card area-habitos">${areaH(d, 'habitos', 'Hábitos')}<div class="stack">`;
   const enabled = state.habits.filter(x => x.enabled), na = [];
-  if (!enabled.length) h += `<p class="muted small">Nenhum hábito ativo. Ative em Editar → Hábitos.</p>`;
+  if (!enabled.length) h += `<p class="muted small">Nenhum hábito ativo. Ative em Ajustes → Hábitos.</p>`;
   enabled.forEach(hb => {
     const applies = habitApplies(hb, wd), st = streakBadge(streak(hb.id, sMap));
     const label = `${hb.icon ? esc(hb.icon) + ' ' : ''}${esc(hb.label)}`;
     if (!applies) { na.push(esc(hb.label)); return; }
     if (hb.type === 'water') {
       const v = day.habits[hb.id] || 0, goal = bottlesGoal(), L = Number(state.settings.bottleLiters) || 1;
+      if (hiddenDone(v >= goal, `w-${d}-row`, cnt)) return;
       h += counterRow({
         fk: `w-${d}`, act: 'water', data: `data-date="${d}" data-id="${esc(hb.id)}"`, label: `${label} ${st}`,
         value: v * L, goal: goal * L, unit: L === 1 ? 'L' : `L · ${v}/${goal} de ${num(L)} L`, done: v >= goal, step: 1,
@@ -1243,9 +1442,11 @@ function cardHabits(d, wd, day, sMap) {
       return; // aparece no card Estudos (o hábito fecha sozinho ao bater as horas)
     } else {
       const sub = hb.type === 'wake' ? `até ${esc(state.settings.wakeTarget)}` : '';
+      if (hiddenDone(!!day.habits[hb.id], `hb-${d}-${hb.id}`, cnt)) return;
       h += checkBtn({ fk: `hb-${d}-${hb.id}`, act: 'toggle-habit', data: `data-date="${d}" data-id="${esc(hb.id)}"`, label, sub, done: !!day.habits[hb.id], extra: st });
     }
   });
+  h += doneNote(cnt);
   if (na.length) h += `<p class="muted small na-line">Não se aplica hoje: ${na.join(', ')}</p>`;
   return h + '</div></section>';
 }
@@ -1278,9 +1479,9 @@ function cardGame(d, wd, day, pct) {
 /* ============================== Visão da semana ============================== */
 function renderWeek() {
   const st = weekStats(), t = todayISO(), gDone = st.goals.filter(g => g.done).length;
-  let h = `<section class="card hero-card"><div class="hero">${rings(st.areas, { label: 'Semana por área', key: 'w-hero', sw: 8.5, gap: 2.2 })}
+  let h = `<section class="card hero-card"><div class="hero">${rings(st.areas, { label: 'Semana por área', key: 'w-hero', sw: 10, gap: 2.4 })}
     <div class="grow"><div class="hero-k">Semana toda</div>${numEl(st.overall, 'w-pct', 'big donut-txt')}<div class="sub">${gDone} de ${st.goals.length} metas</div></div></div>
-    ${legend(st.areas, 'w')}</section>`;
+    ${pills(st.areas, 'w')}</section>`;
 
   h += `<details class="sec goals-d" data-sec="w-goals" ${ui.open.has('w-goals') ? 'open' : ''}><summary>${ring1(st.goalsPct, 'var(--primary)', 'w-goals', { tick: true })}<span>Metas da semana</span><span class="cnt">${gDone}/${st.goals.length}</span></summary><div class="inner">`;
   AREAS.forEach(a => {
@@ -1298,8 +1499,8 @@ function renderWeek() {
 
   h += `<h3 class="sec-h">Dias</h3><div class="daylist">`;
   st.per.forEach(p => {
-    const d = p.date, wd = weekdayIdx(d), fx = fixedFor(d);
-    const meta = isRest(wd) ? 'Descanso' : fx.map(f => f.text).join(' + ') || '—';
+    const d = p.date, wd = weekdayIdx(d), fx = fixedFor(d), nEv = state.week.days[d].events.length;
+    const meta = (isRest(wd) ? 'Descanso' : fx.map(f => f.text).join(' + ') || '—') + (nEv ? ` · ${nEv} ${nEv === 1 ? 'compromisso' : 'compromissos'}` : '');
     h += `<button type="button" class="daycard ${d === t ? 'today' : ''}" data-act="open-day" data-date="${d}" aria-label="Abrir ${WD_LONG[wd]} ${fmtBR(d)}, ${pctTxt(p.pct)}">
       <span class="dring">${ring1(p.pct, 'var(--ok)', 'w-day-' + d, { tick: true })}</span>
       <span class="info"><span class="head"><b>${WD_LONG[wd].replace('-feira', '')}</b><span class="muted small">${fmtBR(d)}</span></span>
@@ -1310,29 +1511,19 @@ function renderWeek() {
   h += `<button type="button" class="btn primary block" data-act="new-week">Começar nova semana</button>`;
   return h;
 }
-/* ============================== Gráficos (SVG) ============================== */
-function svgBars(items) {
-  const W = 320, H = 180, pl = 30, pr = 6, pt = 18, pb = 36, ch = H - pt - pb, n = items.length;
-  const cw = (W - pl - pr) / n, bw = Math.min(28, cw * .62);
-  let g = '';
-  [0, .5, 1].forEach(v => {
-    const y = pt + ch * (1 - v);
-    g += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="grid"/><text x="${pl - 4}" y="${y + 3}" class="axis" text-anchor="end">${v * 100}%</text>`;
-  });
-  items.forEach((it, i) => {
-    const x = pl + cw * i + cw / 2;
-    if (it.value != null) {
-      const bh = Math.max(clamp01(it.value) * ch, it.value > 0 ? 2 : 0);
-      g += `<rect x="${(x - bw / 2).toFixed(1)}" y="${(pt + ch - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" style="fill:${it.color || 'var(--primary)'}"/>`;
-      g += `<text x="${x.toFixed(1)}" y="${(pt + ch - bh - 4).toFixed(1)}" class="val" text-anchor="middle">${Math.round(it.value * 100)}</text>`;
-    } else g += `<text x="${x.toFixed(1)}" y="${pt + ch - 4}" class="val" text-anchor="middle">—</text>`;
-    g += `<text x="${x.toFixed(1)}" y="${H - pb + 15}" class="axis ${it.hl ? 'axis-hl' : ''}" text-anchor="middle">${esc(it.label)}</text>`;
-    if (it.sub) g += `<text x="${x.toFixed(1)}" y="${H - pb + 28}" class="axis" text-anchor="middle">${esc(it.sub)}</text>`;
-  });
-  const desc = items.map(it => `${it.label}${it.sub ? ' ' + it.sub : ''}: ${pctTxt(it.value)}`).join(', ');
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(desc)}">${g}</svg>`;
+/* ============================== Gráficos ============================== */
+// Barras por dia em HTML: no modo tocável cada barra é um botão que mostra o detalhe do dia.
+function dayBars(days, o = {}) {
+  const t = todayISO();
+  return `<div class="dbars${o.mini ? ' mini' : ''}"${o.mini ? ' aria-hidden="true"' : ` role="group" aria-label="${esc(o.label || 'Conclusão por dia')}"`}>${days.map(x => {
+    const v = x.pct == null ? null : Math.round(clamp01(x.pct) * 100), wd = weekdayIdx(x.date);
+    const cls = `dbar${x.date === t ? ' today' : ''}${o.sel === x.date ? ' sel' : ''}${x.date > t ? ' future' : ''}`;
+    const inner = `${o.mini ? '' : `<span class="dbar-v">${v ?? '—'}</span>`}<span class="dbar-col"><span class="dbar-fill" style="height:${v ?? 0}%"></span></span>${o.mini ? '' : `<span class="dbar-l">${WD_SHORT[wd]}</span>`}`;
+    if (o.mini || !o.act) return `<span class="${cls}"${o.mini ? '' : ` role="img" aria-label="${WD_LONG[wd]} ${fmtBR(x.date)}: ${pctTxt(x.pct)}"`}>${inner}</span>`;
+    return `<button type="button" class="${cls}" data-act="${o.act}" data-date="${x.date}" data-fk="pd-${x.date}" aria-pressed="${o.sel === x.date}" aria-label="${WD_LONG[wd]} ${fmtBR(x.date)}: ${pctTxt(x.pct)}">${inner}</button>`;
+  }).join('')}</div>`;
 }
-
+const statTile = (k, v, s = '') => `<div class="stat"><div class="stat-k">${k}</div><div class="stat-v">${v}</div>${s ? `<div class="stat-s">${s}</div>` : ''}</div>`;
 function svgLines(labels, series) {
   const W = 320, H = 190, pl = 30, pr = 14, pt = 14, pb = 30, ch = H - pt - pb, n = labels.length;
   const X = i => n === 1 ? pl + (W - pl - pr) / 2 : pl + (W - pl - pr) * i / (n - 1);
@@ -1352,24 +1543,40 @@ function svgLines(labels, series) {
 }
 
 function renderCharts() {
-  const st = weekStats(), t = todayISO();
-  let h = `<section class="card">${cardH('📅', 'Conclusão por dia')}${svgBars(st.per.map(p => ({
-    label: WD_SHORT[weekdayIdx(p.date)], sub: fmtBR(p.date), value: p.pct, hl: p.date === t,
-    color: p.date === t ? 'var(--primary)' : 'color-mix(in srgb, var(--primary) 55%, var(--track))'
-  })))}</section>`;
+  const st = weekStats(), t = todayISO(), dates = weekDates();
+  if (!dates.includes(ui.progDay)) ui.progDay = dates.includes(t) ? t : dates[0];
+  const past = st.per.filter(p => p.date <= t && p.pct != null);
+  const best = past.reduce((b, p) => !b || p.pct > b.pct ? p : b, null);
+  const gDone = st.goals.filter(g => g.done).length, run = dayStreak().count;
+  let h = `<div class="stats">${statTile('Média da semana', pctTxt(st.overall))}
+    ${statTile('Melhor dia', best ? WD_SHORT[weekdayIdx(best.date)] : '—', best ? pctTxt(best.pct) : 'nada ainda')}
+    ${statTile('Sequência', `${run} ${run === 1 ? 'dia' : 'dias'}`, `com ≥ ${Math.round(streakMin() * 100)}% feito`)}
+    ${statTile('Metas', `${gDone}/${st.goals.length}`, pctTxt(st.goalsPct))}</div>`;
 
-  h += `<section class="card">${cardH('🧭', 'Por área (semana)')}<div class="donut-grid">${AREAS.map(a => donut(st.areas[a.id], a.color, a.label)).join('')}</div>
-    ${svgBars(AREAS.map(a => ({ label: a.label, value: st.areas[a.id], color: a.color })))}</section>`;
+  const sel = st.per.find(p => p.date === ui.progDay), wd = weekdayIdx(sel.date);
+  const rows = AREAS.filter(a => sel.areas[a.id].total).map(a => {
+    const x = sel.areas[a.id];
+    return `<div class="prog"><span>${a.label}</span>${bar(x.pct, a.color, `${a.label}: ${x.done} de ${x.total}`)}<span class="v">${x.done}/${x.total}</span></div>`;
+  }).join('');
+  h += `<section class="card">${cardH('📅', 'Conclusão por dia')}${dayBars(st.per, { act: 'prog-day', sel: sel.date })}
+    <div class="dday" aria-live="polite"><div class="dday-h"><b>${WD_LONG[wd]}, ${fmtLong(sel.date)}</b><span>${pctTxt(sel.pct)}</span></div>
+    ${sel.date > t ? '<p class="muted small">Esse dia ainda não chegou.</p>' : ''}${rows || '<p class="muted small">Dia livre: nada para cumprir.</p>'}
+    <button type="button" class="tbtn" data-act="open-day" data-date="${sel.date}">Abrir ${sel.date === t ? 'hoje' : WD_SHORT[wd]} ›</button></div></section>`;
+
+  h += `<section class="card">${cardH('🧭', 'Por área')}${AREAS.map(a => progRow(a.label, st.areas[a.id], a.color)).join('')}</section>`;
 
   const weeks = state.history.slice(-11);
-  const labels = [...weeks.map(w => fmtBR(w.start)), 'Atual'];
-  const series = [{ name: 'Geral', color: 'var(--primary)', w: 3, values: [...weeks.map(w => w.summary.overall), st.overall] },
-    ...AREAS.map(a => ({ name: a.label, color: a.color, w: 1.5, o: .75, values: [...weeks.map(w => w.summary.areas?.[a.id] ?? null), st.areas[a.id]] }))];
-  h += `<section class="card">${cardH('📈', 'Evolução semanal')}${weeks.length ? '' : '<p class="muted small">A linha aparece a partir da 2ª semana. Use “Nova semana” no domingo à noite ou na segunda.</p>'}
-    ${svgLines(labels, series)}<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')}</div></section>`;
+  h += `<section class="card">${cardH('📈', 'Evolução semanal')}`;
+  if (!weeks.length) h += `<p class="muted small">O gráfico aparece quando houver 2 semanas para comparar. No domingo à noite (ou na segunda), toque em <b>Começar nova semana</b> na aba Semana.</p>`;
+  else {
+    const labels = [...weeks.map(w => fmtBR(w.start)), 'Atual'];
+    const series = [{ name: 'Geral', color: 'var(--primary)', w: 3, values: [...weeks.map(w => w.summary.overall), st.overall] },
+      ...AREAS.map(a => ({ name: a.label, color: a.color, w: 1.5, o: .75, values: [...weeks.map(w => w.summary.areas?.[a.id] ?? null), st.areas[a.id]] }))];
+    h += `${svgLines(labels, series)}<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')}</div>`;
+  }
+  h += `</section>`;
 
   const sMap = streakMap(), live = liveHabitMap();
-  const dates = weekDates();
   h += `<section class="card">${cardH('🔥', 'Hábitos e sequências')}<div style="overflow-x:auto"><table class="heat">
     <thead><tr><th scope="col" class="sr-only">Hábito</th>${dates.map(d => `<th scope="col">${WD_SHORT[weekdayIdx(d)][0]}</th>`).join('')}<th scope="col">🔥</th></tr></thead><tbody>`;
   state.habits.filter(x => x.enabled).forEach(hb => {
@@ -1407,25 +1614,28 @@ function renderHistory() {
     </tbody></table><p class="muted small">Δ = diferença em pontos percentuais entre a semana atual e a anterior.</p></section>`;
 
   const best = hist.reduce((b, w) => (w.summary.overall ?? -1) > (b.summary.overall ?? -1) ? w : b, hist[0]);
-  h += `<p class="muted small">🏆 Melhor semana: ${fmtBR(best.start)}–${fmtBR(best.end)} (${pctTxt(best.summary.overall)}) · ${hist.length} semana${hist.length > 1 ? 's' : ''} arquivada${hist.length > 1 ? 's' : ''}</p>`;
+  h += `<h3 class="sec-h">Semanas anteriores</h3><div class="hist-list">`;
   hist.slice().reverse().forEach((w, ri) => {
-    const idx = hist.length - 1 - ri, s = w.summary;
-    h += `<details class="sec"><summary>${fmtBR(w.start)} – ${fmtBR(w.end)}<span class="muted" style="margin-left:auto">${pctTxt(s.overall)}</span></summary><div class="inner">
+    const idx = hist.length - 1 - ri, s = w.summary, open = ui.histOpen.has(idx), days = (w.days || []).filter(d => d?.date);
+    h += `<div class="hist-item${open ? ' open' : ''}"><button type="button" class="hist-row" data-act="hist-open" data-idx="${idx}" data-fk="hist-${idx}" aria-expanded="${open}"
+      aria-label="Semana ${fmtBR(w.start)} a ${fmtBR(w.end)}: ${pctTxt(s.overall)}${w === best ? ', melhor semana' : ''}">
+      <span class="hr-t"><b>${fmtBR(w.start)} – ${fmtBR(w.end)}</b><small>${w === best ? '🏆 Melhor semana · ' : ''}${s.goals?.done ?? 0}/${s.goals?.total ?? 0} metas</small></span>
+      ${dayBars(days, { mini: true })}<span class="hr-v">${pctTxt(s.overall)}</span><span class="chev" aria-hidden="true"></span></button>`;
+    if (open) h += `<div class="hist-detail">
       ${AREAS.map(a => progRow(a.label, s.areas?.[a.id], a.color)).join('')}
-      ${svgBars((w.days || []).map(d => ({ label: WD_SHORT[weekdayIdx(d.date)], sub: fmtBR(d.date), value: d.pct })))}
+      ${dayBars(days, { label: `Dias da semana de ${fmtBR(w.start)}` })}
       <div class="sub-h">Metas (${s.goals?.done ?? 0}/${s.goals?.total ?? 0})</div>
       <ul class="small">${(w.goals || []).map(g => `<li>${g.done ? '✅' : '⬜'} ${esc(g.text)}${g.metric ? ` <span class="muted">(${esc(g.metric)})</span>` : ''}</li>`).join('')}</ul>
       <div class="sub-h">Hábitos (dias cumpridos)</div>
       <ul class="small">${(w.habits || []).map(hb => {
-        const vals = (w.days || []).map(d => d.habitDone?.[hb.id]).filter(v => v !== null && v !== undefined);
+        const vals = days.map(d => d.habitDone?.[hb.id]).filter(v => v !== null && v !== undefined);
         return `<li>${esc(hb.icon)} ${esc(hb.label)}: ${vals.filter(Boolean).length}/${vals.length}</li>`;
       }).join('')}</ul>
-      <button type="button" class="btn sm danger" data-act="del-history" data-idx="${idx}">Remover do histórico</button>
-    </div></details>`;
+      <button type="button" class="btn sm danger" data-act="del-history" data-idx="${idx}">Remover do histórico</button></div>`;
+    h += `</div>`;
   });
-  return h;
+  return h + `</div><p class="muted small foot">${hist.length} semana${hist.length > 1 ? 's' : ''} arquivada${hist.length > 1 ? 's' : ''}</p>`;
 }
-
 /* ============================== Editor ============================== */
 function getList(key, create) {
   const [kind, arg] = key.split(/:(.*)/s);
@@ -1443,80 +1653,132 @@ function getList(key, create) {
   return null;
 }
 
-function listEditor(key, items, opts = {}) {
-  const k = esc(key);
-  let h = items.length ? '' : `<p class="muted small">Nada aqui ainda.</p>`;
+// Lista no estilo Ajustes do iOS: tocar na linha abre a folha de edição. No modo Editar aparecem
+// o botão de apagar (−) e a alça para arrastar (ou mover com as setas ↑/↓ do teclado).
+function listRows(key, items, o = {}) {
+  const k = esc(key), sortable = o.editing && !o.noSort && items.length > 1;
+  let h = `<div class="lr-list${o.editing ? ' editing' : ''}" data-key="${k}">`;
+  if (!items.length) h += `<p class="muted small lr-empty">Nada aqui ainda.</p>`;
   items.forEach((it, i) => {
-    const label = it.text ?? it.label;
-    h += `<div class="ed-row">
-      <button type="button" class="ed-btn" data-act="move" data-key="${k}" data-id="${esc(it.id)}" data-dir="-1" aria-label="Mover para cima: ${esc(label)}" ${i === 0 ? 'disabled' : ''}>↑</button>
-      <button type="button" class="ed-btn" data-act="move" data-key="${k}" data-id="${esc(it.id)}" data-dir="1" aria-label="Mover para baixo: ${esc(label)}" ${i === items.length - 1 ? 'disabled' : ''}>↓</button>
-      ${opts.icons ? `<input type="text" class="ico-in" data-edit-icon="${k}" data-id="${esc(it.id)}" value="${esc(it.icon || '')}" aria-label="Ícone de ${esc(label)}" maxlength="4">` : ''}
-      <input type="text" data-edit="${k}" data-id="${esc(it.id)}" value="${esc(label)}" aria-label="Editar: ${esc(label)}">
-      ${opts.area ? `<select data-edit-area="${k}" data-id="${esc(it.id)}" aria-label="Área de ${esc(label)}">${AREAS.map(a => `<option value="${a.id}" ${a.id === it.area ? 'selected' : ''}>${a.icon}</option>`).join('')}</select>` : ''}
-      ${opts.toggle ? `<button type="button" class="switch" data-act="toggle-enabled" data-id="${esc(it.id)}" aria-pressed="${!!it.enabled}" aria-label="${esc(label)} ativo"><span class="sr-only">${it.enabled ? 'Ativo' : 'Off'}</span></button>` : ''}
-      <button type="button" class="ed-btn del push" data-act="remove" data-key="${k}" data-id="${esc(it.id)}" aria-label="Remover: ${esc(label)}">🗑</button>
+    const label = String(it.text ?? it.label ?? ''), id = esc(it.id), detail = o.detail?.(it) || '';
+    h += `<div class="lr" data-id="${id}">
+      ${o.editing ? `<button type="button" class="lr-del" data-act="remove" data-key="${k}" data-id="${id}" data-fk="del-${k}-${id}" aria-label="Apagar: ${esc(label)}"></button>` : ''}
+      <button type="button" class="lr-main" data-act="ed-item" data-key="${k}" data-id="${id}" data-fk="lr-${k}-${id}">
+        ${o.icon ? `<span class="lr-ico" aria-hidden="true">${esc(it.icon || '•')}</span>` : ''}<span class="lr-t">${esc(label)}${detail ? `<small>${esc(detail)}</small>` : ''}</span>
+        ${o.editing ? '' : '<span class="chev" aria-hidden="true"></span>'}</button>
+      ${o.toggle && !o.editing ? `<button type="button" class="switch" data-act="toggle-enabled" data-id="${id}" data-fk="sw-${id}" aria-pressed="${!!it.enabled}" aria-label="${esc(label)} ativo"></button>` : ''}
+      ${sortable ? `<button type="button" class="lr-grip" data-key="${k}" data-id="${id}" data-fk="grip-${k}-${id}" aria-label="Reordenar ${esc(label)}, posição ${i + 1} de ${items.length}. Use as setas para cima e para baixo."></button>` : ''}
     </div>`;
   });
-  const fid = 'add-' + key.replace(/[^a-z0-9]/gi, '-');
-  h += `<form class="add-form" data-add="${k}"><label class="sr-only" for="${fid}">Adicionar item</label>
-    ${opts.icons ? `<input type="text" class="ico-in" name="icon" placeholder="🙂" aria-label="Ícone" maxlength="4">` : ''}
-    <input type="text" id="${fid}" name="text" placeholder="${esc(opts.placeholder || 'Novo item')}" autocomplete="off" required>
-    ${opts.area ? `<select name="area" aria-label="Área">${AREAS.map(a => `<option value="${a.id}">${a.icon} ${a.label}</option>`).join('')}</select>` : ''}
-    ${opts.when ? `<select name="when" aria-label="Quando">${Object.entries(WHEN_LABEL).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>` : ''}
-    <button class="btn" type="submit">Adicionar</button></form>`;
+  if (o.add) h += `<button type="button" class="lr-add" data-act="ed-new" data-key="${k}" data-fk="new-${k}"><span class="plus" aria-hidden="true"></span>${esc(o.add)}</button>`;
+  return h + '</div>';
+}
+
+/* ---------- Ajustes: página principal com navegação para subpáginas ---------- */
+const ED_PAGES = {
+  metas: { icon: '🎯', title: 'Metas semanais', color: 'var(--primary)' },
+  habitos: { icon: '✅', title: 'Hábitos', color: 'var(--c-habitos)' },
+  fixas: { icon: '🏋️', title: 'Treino padrão', color: 'var(--c-saude)' },
+  demandas: { icon: '💼', title: 'Demandas da semana', color: 'var(--c-trabalho)' },
+  eventos: { icon: '📅', title: 'Compromissos', color: 'var(--danger)' },
+  pref: { icon: '⚙️', title: 'Preferências', color: 'var(--ring-off)' },
+  widget: { icon: '📲', title: 'Widget do iPhone', color: 'var(--c-trabalho)' },
+  backup: { icon: '💾', title: 'Backup', color: 'var(--ok)' },
+  perigo: { icon: '⚠️', title: 'Zona de perigo', color: 'var(--danger)' }
+};
+function navRow(p, detail = '') {
+  const pg = ED_PAGES[p];
+  return `<button type="button" class="nav-row" data-act="ed-go" data-page="${p}" data-fk="ed-go-${p}"><span class="tile" style="--accent:${pg.color}" aria-hidden="true">${pg.icon}</span>
+    <span class="nr-t">${pg.title}</span>${detail ? `<span class="nr-d">${esc(detail)}</span>` : ''}<span class="chev" aria-hidden="true"></span></button>`;
+}
+function renderEdit() {
+  if (ED_PAGES[ui.edPage]) return edPage(ui.edPage);
+  const s = state.settings, count = k => weekDates().reduce((a, d) => a + state.week.days[d][k].length, 0);
+  const last = localStorage.getItem(BACKUP_KEY);
+  let h = `<h3 class="sec-h">Aparência</h3><div class="group">${segmented('set-theme', s.theme, THEME_OPTS, 'Tema')}</div>`;
+  h += `<h3 class="sec-h">Rotina</h3><div class="nav-list">${navRow('metas', String(state.goals.length))}${navRow('habitos', `${state.habits.filter(x => x.enabled).length} ativos`)}
+    ${navRow('fixas')}${navRow('demandas', String(count('demands')))}${navRow('eventos', String(count('events')))}</div>`;
+  h += `<h3 class="sec-h">Geral</h3><div class="nav-list">${navRow('pref')}${navRow('widget')}${navRow('backup', last ? fmtBR(last) : 'nunca')}</div>`;
+  h += `<div class="nav-list">${navRow('perigo')}</div>`;
+  h += `<p class="muted small foot">Tudo é salvo na hora, só neste aparelho.<br>Configuração v${CONFIG.configVersion} · semana ${fmtBR(state.week.start)}–${fmtBR(weekEnd())}</p>`;
   return h;
 }
-
-const SEC_COLOR = { 'ed-pref': 'var(--ring-off)', 'ed-metas': 'var(--primary)', 'ed-fixas': 'var(--c-saude)', 'ed-demandas': 'var(--c-trabalho)',
-  'ed-eventos': 'var(--danger)', 'ed-habitos': 'var(--c-habitos)', 'ed-widget': 'var(--c-trabalho)', 'ed-backup': 'var(--ok)', 'ed-perigo': 'var(--danger)' };
-function sec(id, icon, title, inner) {
-  return `<details class="sec" data-sec="${id}" ${ui.open.has(id) ? 'open' : ''}><summary><span class="tile" style="--accent:${SEC_COLOR[id] || 'var(--primary)'}" aria-hidden="true">${icon}</span>${title}</summary><div class="inner">${inner}</div></details>`;
-}
-
-function renderEdit() {
-  const s = state.settings;
-  let h = `<p class="muted small">Tudo o que você muda aqui é salvo na hora, só neste aparelho. Faça backups de vez em quando.</p>`;
-  h += sec('ed-pref', '⚙️', 'Preferências', `
+function edPage(p) {
+  const ek = 'ed:' + p, editing = !!ui.editing[ek], s = state.settings;
+  const tools = label => `<div class="list-tools"><h3 class="sec-h">${label}</h3><button type="button" class="tbtn" data-act="toggle-edit" data-key="${ek}" data-fk="edit-${ek}" aria-expanded="${editing}">${editing ? 'OK' : 'Editar'}</button></div>`;
+  const dayH = d => `<h3 class="sec-h">${WD_LONG[weekdayIdx(d)]} ${fmtBR(d)}</h3>`;
+  switch (p) {
+    case 'metas':
+      return `<p class="muted small pg-note">Metas com progresso automático (horas, dias) continuam calculando sozinhas, mas você pode marcar/desmarcar com um toque.</p>`
+        + tools('Esta semana') + listRows('goals', state.goals, { editing, detail: g => `${AREA[g.area]?.label || ''}${g.metric ? ' · automática' : ''}`, add: 'Nova meta' });
+    case 'habitos':
+      return `<p class="muted small pg-note">Use a chave para ligar ou desligar. Água, estudo e acordar usam as metas de Preferências.</p>`
+        + tools('Hábitos') + listRows('habits', state.habits, { editing, icon: true, toggle: true, detail: x => WHEN_LABEL[x.when], add: 'Novo hábito' });
+    case 'fixas':
+      return `<p class="muted small pg-note">O treino de cada dia da semana. Para mudar só um dia, use Editar no card Saúde da aba Hoje.</p>`
+        + tools('Dias da semana') + WD_LONG.map((n, wd) => `<h3 class="sec-h">${n}${isRest(wd) ? ' · descanso total' : ''}</h3>${listRows('fixed:' + wd, state.fixed[wd], { editing, icon: true, add: 'Nova atividade' })}`).join('');
+    case 'demandas':
+      return tools('Semana') + weekDates().map(d => dayH(d) + listRows('demands:' + d, state.week.days[d].demands, { editing, detail: x => x.done ? 'Concluída' : x.carried ? '↪ da semana anterior' : '', add: 'Nova demanda' })).join('');
+    case 'eventos':
+      return `<p class="muted small pg-note">Na aba Hoje, a agenda mostra os compromissos do dia por horário.</p>` + tools('Semana')
+        + weekDates().map(d => dayH(d) + listRows('events:' + d, state.week.days[d].events, { editing, noSort: true, detail: x => x.time || 'Sem horário', add: 'Novo compromisso' })).join('');
+    case 'pref':
+      return `<div class="group form-list">
     <label class="field">Horário de chegada no trabalho<input type="time" data-setting="workStartTime" value="${esc(s.workStartTime)}"></label>
     <label class="field">Horário-alvo para acordar<input type="time" data-setting="wakeTarget" value="${esc(s.wakeTarget)}"></label>
     <label class="field">Meta de água por dia (litros)<input type="number" min="0.5" max="15" step="0.5" inputmode="decimal" data-setting="waterGoalLiters" value="${esc(s.waterGoalLiters)}"></label>
     <label class="field">Tamanho da garrafa/copo do contador
       <select data-setting="bottleLiters">${[0.25, 0.3, 0.5, 0.75, 1, 1.5, 2].map(v => `<option value="${v}" ${Number(s.bottleLiters) === v ? 'selected' : ''}>${num(v)} L</option>`).join('')}</select></label>
-    ${s.studySplit.map((x, i) => `<label class="field">Meta diária de ${esc(x.label)} (horas)<input type="number" min="0" max="12" step="0.5" inputmode="decimal" data-setting="study:${i}" value="${esc(x.hours)}"></label>`).join('')}
-    <label class="field">🎮 Recompensa de jogo<select data-setting="game:enabled">${[['1', 'Ligada'], ['0', 'Desligada']].map(([v, l]) => `<option value="${v}" ${(gameCfg().enabled ? '1' : '0') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    ${s.studySplit.map((x, i) => `<label class="field">Meta diária de ${esc(x.label)} (horas)<input type="number" min="0" max="12" step="0.5" inputmode="decimal" data-setting="study:${i}" value="${esc(x.hours)}"></label>`).join('')}</div>
+    <h3 class="sec-h">🎮 Recompensa de jogo</h3><div class="group form-list">
+    <label class="field">Recompensa<select data-setting="game:enabled">${[['1', 'Ligada'], ['0', 'Desligada']].map(([v, l]) => `<option value="${v}" ${(gameCfg().enabled ? '1' : '0') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="field">Minutos de jogo num dia 100%<input type="number" min="0" max="600" step="15" inputmode="numeric" data-setting="game:dailyMax" value="${esc(gameCfg().dailyMax ?? 90)}"></label>
-    <label class="field">% mínimo do dia para liberar jogo<input type="number" min="0" max="100" step="5" inputmode="numeric" data-setting="game:minPct" value="${Math.round((Number(gameCfg().minPct) || 0) * 100)}"></label>
-    <label class="field">🎯 Nome da prova/meta<input type="text" data-setting="examLabel" value="${esc(s.examLabel || '')}" placeholder="Ex.: AWS Cloud Practitioner (CLF-C02)"></label>
-    <label class="field">Data da prova (deixe vazio para esconder)<input type="date" data-setting="examDate" value="${esc(s.examDate || '')}"></label>
-    <label class="field">Tema<select data-setting="theme">${[['auto', 'Automático (do sistema)'], ['light', 'Claro'], ['dark', 'Escuro']].map(([v, l]) => `<option value="${v}" ${s.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`);
-  h += sec('ed-metas', '🎯', 'Metas semanais', `<p class="muted small">Metas com progresso automático (horas, dias) continuam calculando sozinhas, mas você pode marcar/desmarcar com um toque.</p>${listEditor('goals', state.goals, { area: true, placeholder: 'Nova meta' })}`);
-  h += sec('ed-fixas', '🏋️', 'Atividades fixas (padrão semanal)', WD_LONG.map((n, wd) => `<div class="sub-h">${n}${isRest(wd) ? ' · descanso total' : ''}</div>${listEditor('fixed:' + wd, state.fixed[wd], { icons: true, placeholder: 'Nova atividade' })}`).join(''));
-  h += sec('ed-demandas', '💼', 'Demandas por dia', weekDates().map(d => `<div class="sub-h">${WD_LONG[weekdayIdx(d)]} ${fmtBR(d)}</div>${listEditor('demands:' + d, state.week.days[d].demands, { placeholder: 'Nova demanda' })}`).join(''));
-  h += sec('ed-eventos', '📅', 'Compromissos, provas e prazos', weekDates().map(d => `<div class="sub-h">${WD_LONG[weekdayIdx(d)]} ${fmtBR(d)}</div>${listEditor('events:' + d, state.week.days[d].events, { placeholder: 'Ex.: 19h – simulado AWS' })}`).join(''));
-  h += sec('ed-habitos', '✅', 'Hábitos', `<p class="muted small">Use a chave para ligar ou desligar (os extras sugeridos já vêm ativos). Água, estudo e acordar usam as metas de Preferências.</p>
-    ${listEditor('habits', state.habits, { icons: true, toggle: true, when: true, placeholder: 'Novo hábito' })}`);
-  h += sec('ed-widget', '📲', 'Widget do iPhone', widgetSection());
-  h += sec('ed-backup', '💾', 'Backup (JSON)', `<p class="small">O histórico fica salvo neste aparelho até você apagar. Exporte uma cópia (Arquivos, iCloud, WhatsApp) para não perder nada se trocar de celular ou apagar o app.</p>
+    <label class="field">% mínimo do dia para liberar jogo<input type="number" min="0" max="100" step="5" inputmode="numeric" data-setting="game:minPct" value="${Math.round((Number(gameCfg().minPct) || 0) * 100)}"></label></div>
+    <h3 class="sec-h">🎯 Prova ou meta com data</h3><div class="group form-list">
+    <label class="field">Nome<input type="text" data-setting="examLabel" value="${esc(s.examLabel || '')}" placeholder="Ex.: AWS Cloud Practitioner (CLF-C02)"></label>
+    <label class="field">Data (vazio esconde)<input type="date" data-setting="examDate" value="${esc(s.examDate || '')}"></label></div>`;
+    case 'widget':
+      return `<div class="group">${widgetSection()}</div>`;
+    case 'backup':
+      return `<div class="group"><p class="small">O histórico fica salvo neste aparelho até você apagar. Exporte uma cópia (Arquivos, iCloud, WhatsApp) para não perder nada se trocar de celular ou apagar o app.</p>
     <p class="muted small">Último backup: ${localStorage.getItem(BACKUP_KEY) ? fmtBR(localStorage.getItem(BACKUP_KEY)) : 'nunca'}</p>
     <div class="row" style="flex-wrap:wrap"><button type="button" class="btn primary" data-act="export">⬇️ Exportar JSON</button>
     <button type="button" class="btn" data-act="import">⬆️ Importar JSON</button></div>
-    <p class="muted small">No iPhone: em <b>Exportar</b>, escolha <b>Salvar em Arquivos</b> (ou iCloud Drive / WhatsApp). Em <b>Importar</b>, toque em <b>Escolher Arquivo</b> e pegue o <i>painel-backup-….json</i>.</p>`);
-  h += sec('ed-perigo', '⚠️', 'Zona de perigo', `<p class="small">Apaga tudo deste aparelho (semana, histórico e edições) e volta para a configuração inicial.</p>
-    <button type="button" class="btn danger" data-act="reset-all">Apagar todos os dados</button>`);
-  h += `<p class="muted small" style="text-align:center">Configuração v${CONFIG.configVersion} · semana ${fmtBR(state.week.start)}–${fmtBR(weekEnd())}</p>`;
-  return h;
+    <p class="muted small">No iPhone: em <b>Exportar</b>, escolha <b>Salvar em Arquivos</b> (ou iCloud Drive / WhatsApp). Em <b>Importar</b>, toque em <b>Escolher Arquivo</b> e pegue o <i>painel-backup-….json</i>.</p></div>`;
+    case 'perigo':
+      return `<div class="group"><p class="small">Apaga tudo deste aparelho (semana, histórico e edições) e volta para a configuração inicial.</p>
+    <button type="button" class="btn danger" data-act="reset-all">Apagar todos os dados</button></div>`;
+  }
+  return '';
+}
+// Entra numa subpágina de Ajustes (empurra da direita) e volta (desliza para a direita), como no iOS.
+function edGo(p) {
+  if (!ED_PAGES[p]) return;
+  ui.edScroll = window.scrollY; ui.edPage = p; ui.slide = 'l';
+  render(); window.scrollTo(0, 0);
+  if (app.contains(document.activeElement) || document.activeElement === document.body) backBtn.focus({ preventScroll: true });
+}
+function edBack() {
+  const from = ui.edPage;
+  if (!from) return;
+  ui.edPage = null; ui.slide = 'r';
+  render(); window.scrollTo(0, ui.edScroll || 0);
+  app.querySelector(`[data-fk="ed-go-${from}"]`)?.focus({ preventScroll: true });
 }
 /* ============================== Render ============================== */
-const app = document.getElementById('app');
+const app = document.getElementById('app'), addBtn = document.getElementById('addBtn'), backBtn = document.getElementById('backBtn');
 
-const TAB_TITLE = { semana: 'Semana', graficos: 'Gráficos', historico: 'Histórico', editar: 'Editar' };
-const svgI = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const THEME_UI = {
-  auto: { name: 'automático', svg: svgI('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>') },
-  light: { name: 'claro', svg: svgI('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>') },
-  dark: { name: 'escuro', svg: svgI('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>') }
-};
+const TAB_TITLE = { semana: 'Semana', progresso: 'Progresso', ajustes: 'Ajustes' };
+const THEME_OPTS = [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']];
+// Controle segmentado estilo iOS (um botão por opção, o ativo com aria-pressed).
+function segmented(act, value, opts, label) {
+  return `<div class="seg" role="group" data-seg="${act}" aria-label="${esc(label)}" style="--n:${opts.length};--i:${Math.max(0, opts.findIndex(o => o[0] === value))}">${opts.map(([v, l]) =>
+    `<button type="button" data-act="${act}" data-v="${v}" data-fk="seg-${act}-${v}" aria-pressed="${v === value}">${l}</button>`).join('')}</div>`;
+}
+function renderProgress() {
+  return segmented('seg-prog', ui.prog, [['graficos', 'Gráficos'], ['historico', 'Histórico']], 'Ver')
+    + `<div class="seg-body">${ui.prog === 'historico' ? renderHistory() : renderCharts()}</div>`;
+}
 
 // Vibração curta. No iPhone (sem navigator.vibrate) usa o truque do <input switch> do iOS 18+.
 function haptic(strong) {
@@ -1618,29 +1880,52 @@ function banners() {
 
 function render() {
   if (!state.week.days[ui.day]) ui.day = defaultDay();
+  reo = null; // as linhas vão ser recriadas: um arraste em andamento fica cancelado
   const fk = document.activeElement?.dataset?.fk;
-  const views = { dia: renderDay, semana: renderWeek, graficos: renderCharts, historico: renderHistory, editar: renderEdit };
+  // ordem dos itens focáveis antes de redesenhar: se o item focado sumir, o foco vai para o vizinho
+  const fks = fk ? [...app.querySelectorAll('[data-fk]')].map(e => e.dataset.fk) : [];
+  const views = { dia: renderDay, semana: renderWeek, progresso: renderProgress, ajustes: renderEdit };
   const fresh = ui.lastTab !== ui.tab, prev = fresh ? null : snapshot();
   app.innerHTML = banners() + views[ui.tab]();
   app.classList.remove('anim', 'slide-l', 'slide-r');
   if (fresh || ui.slide) { void app.offsetWidth; app.classList.add(fresh ? 'anim' : 'slide-' + ui.slide); }
   ui.lastTab = ui.tab; ui.slide = null;
-  const title = ui.tab === 'dia' ? (ui.day === todayISO() ? 'Hoje' : WD_LONG[weekdayIdx(ui.day)]) : TAB_TITLE[ui.tab];
+  // o indicador do controle segmentado desliza da opção antiga até a nova (o DOM foi recriado)
+  if (ui.segFrom) {
+    const s = app.querySelector(`.seg[data-seg="${CSS.escape(ui.segFrom.k)}"]`), to = s?.style.getPropertyValue('--i');
+    if (s && !RM.matches && to !== ui.segFrom.i) { s.style.setProperty('--i', ui.segFrom.i); void s.offsetWidth; s.style.setProperty('--i', to); }
+    ui.segFrom = null;
+  }
+  const sub = ui.tab === 'ajustes' && ED_PAGES[ui.edPage];
+  const title = ui.tab === 'dia' ? (ui.day === todayISO() ? 'Hoje' : WD_LONG[weekdayIdx(ui.day)]) : sub ? sub.title : TAB_TITLE[ui.tab];
   document.getElementById('pageTitle').textContent = title;
   document.getElementById('navTitle').textContent = title;
+  backBtn.hidden = !sub;
+  document.body.classList.toggle('has-back', !!sub);
   document.querySelectorAll('nav.tabs button').forEach(b => {
     if (b.dataset.tab === ui.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   document.getElementById('weekRange').textContent = `Semana ${fmtBR(state.week.start)} – ${fmtBR(weekEnd())}`;
-  const th = THEME_UI[state.settings.theme] || THEME_UI.auto, tb = document.getElementById('themeBtn');
-  if (tb.dataset.t !== state.settings.theme) { tb.innerHTML = th.svg; tb.dataset.t = state.settings.theme; }
-  tb.setAttribute('aria-label', `Tema: ${th.name}. Tocar para alternar`);
-  if (fk) document.querySelector(`[data-fk="${CSS.escape(fk)}"]`)?.focus({ preventScroll: true });
+  addBtn.hidden = ui.tab !== 'dia' && ui.tab !== 'semana';
+  if (fk) {
+    const i = fks.indexOf(fk), cands = fresh ? [fk] : [fk, ...fks.slice(i + 1), ...fks.slice(0, Math.max(i, 0)).reverse()];
+    const ok = cands.some(k => {
+      const el = document.querySelector(`[data-fk="${CSS.escape(k)}"]`);
+      el?.focus({ preventScroll: true });
+      return el && document.activeElement === el;
+    });
+    if (!ok && !fresh) app.querySelector('[data-act="toggle-hide-done"]')?.focus({ preventScroll: true });
+  }
   if (ui.pop) {
     const el = document.querySelector(`[data-fk="${CSS.escape(ui.pop)}"]`);
     if (el) el.classList.add(el.classList.contains('done') || el.classList.contains('counter-row') ? 'pop' : 'unpop');
     ui.pop = null;
   }
+  // terminada a saída do item concluído, ele some de verdade (o foco, se estava nele, vai para o vizinho)
+  const lv = app.querySelector('.leaving');
+  if (lv) lv.addEventListener('animationend', e => {
+    if (e.target === lv && e.animationName === 'leave' && lv.isConnected) render();
+  });
   const completed = morph(prev, fresh);
   // Dia inteiro fechado agora há pouco → confete 🎉
   const dp = ui.tab === 'dia' ? dayPct(dayAreas(ui.day)) : null;
@@ -1655,16 +1940,30 @@ function render() {
 function commit(popKey) {
   save();
   if (popKey) { ui.pop = popKey; ui.didToggle = true; haptic(); }
+  // com "Ocultar concluídos", o item recém-marcado fica um instante na tela para animar a saída
+  ui.leaving = popKey && state.settings.hideDone && !RM.matches ? popKey : null;
   render();
+  ui.leaving = null;
   queueWidgetSync();
   if (popKey) autoPushWidget();
 }
 
 let toastTimer;
-function toast(msg) {
+// `action` ({ label, run }) mostra um botão no aviso (ex.: Desfazer) e o mantém por mais tempo.
+function toast(msg, action) {
   const el = document.getElementById('toast');
-  el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  el.replaceChildren(msg);
+  el.classList.toggle('has-act', !!action);
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'toast-act'; b.textContent = action.label;
+    b.addEventListener('click', () => { el.classList.remove('show'); el.setAttribute('inert', ''); clearTimeout(toastTimer); action.run(); }, { once: true });
+    el.append(' ', b);
+  }
+  el.classList.add('show');
+  el.removeAttribute('inert');
+  // escondido, o aviso (e o "Desfazer" vencido) sai do foco e do leitor de tela
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.remove('show'); el.setAttribute('inert', ''); }, action ? 5000 : 2600);
 }
 
 function applyTheme() {
@@ -1675,15 +1974,18 @@ function applyTheme() {
 }
 
 /* ============================== Ações ============================== */
-function moveItem(list, id, dir) {
-  const i = list.findIndex(x => x.id === id), j = i + dir;
-  if (i < 0 || j < 0 || j >= list.length) return;
-  [list[i], list[j]] = [list[j], list[i]];
+// Move o item para a posição `to` da lista (arrastar ou setas no modo Editar).
+function reorder(key, id, to) {
+  const l = getList(key, true), i = l ? l.findIndex(x => x.id === id) : -1;
+  if (i < 0 || to < 0 || to >= l.length || to === i) return false;
+  l.splice(to, 0, l.splice(i, 1)[0]);
+  commit();
+  return true;
 }
 
 const actions = {
   'select-day': el => { if (el.dataset.date === ui.day) return; ui.slide = el.dataset.date > ui.day ? 'l' : 'r'; ui.day = el.dataset.date; render(); },
-  'open-day': el => { ui.day = el.dataset.date; ui.tab = 'dia'; render(); window.scrollTo(0, 0); },
+  'open-day': el => { ui.day = el.dataset.date; goTab('dia', true); },
   'toggle-ontime': el => { const d = state.week.days[ui.day]; d.onTime = !d.onTime; commit(el.dataset.fk); },
   'toggle-demand': el => { const x = state.week.days[el.dataset.date].demands.find(y => y.id === el.dataset.id); if (x) { x.done = !x.done; commit(el.dataset.fk); } },
   'toggle-fixed': el => { const fd = state.week.days[el.dataset.date].fixedDone; fd[el.dataset.id] = !fd[el.dataset.id]; commit(el.dataset.fk); },
@@ -1705,14 +2007,16 @@ const actions = {
     if (g) { state.week.goalsDone[g.id] = !g.done; commit(el.dataset.fk); }
   },
   'toggle-edit': el => { ui.editing[el.dataset.key] = !ui.editing[el.dataset.key]; render(); },
+  'toggle-hide-done': () => { state.settings.hideDone = !state.settings.hideDone; commit(); },
+  'edit-item': el => { closeSwipes(); openItemSheet({ kind: el.dataset.kind, date: el.dataset.date, id: el.dataset.id }); },
+  'del-item': el => deleteItem(el.dataset.key, el.dataset.id),
+  'seg-prog': el => { if (el.dataset.v === ui.prog) return; ui.slide = el.dataset.v === 'historico' ? 'l' : 'r'; ui.prog = el.dataset.v; render(); },
+  'set-theme': el => setTheme(el.dataset.v),
   'reset-override': el => { state.week.days[el.dataset.date].fixedOverride = null; commit(); toast('Treino padrão restaurado'); },
-  'move': el => { const l = getList(el.dataset.key, true); if (l) { moveItem(l, el.dataset.id, Number(el.dataset.dir)); commit(); } },
-  'remove': el => {
-    const l = getList(el.dataset.key, true); if (!l) return;
-    const i = l.findIndex(x => x.id === el.dataset.id); if (i < 0) return;
-    if (!confirm(`Remover “${l[i].text ?? l[i].label}”?`)) return;
-    l.splice(i, 1); commit(); toast('Removido');
-  },
+  'remove': el => deleteItem(el.dataset.key, el.dataset.id),
+  'ed-go': el => edGo(el.dataset.page),
+  'ed-item': el => openListSheet(el.dataset.key, el.dataset.id),
+  'ed-new': el => openListSheet(el.dataset.key, null),
   'toggle-enabled': el => { const h = state.habits.find(x => x.id === el.dataset.id); if (h) { h.enabled = !h.enabled; commit(); } },
   'new-week': () => openNewWeek(),
   'export': () => exportJSON(),
@@ -1732,11 +2036,17 @@ const actions = {
   'reset-all': () => {
     if (!confirm('Apagar TODOS os dados deste aparelho? Exporte um backup antes, se quiser.')) return;
     if (!confirm('Tem certeza? Isso não pode ser desfeito.')) return;
-    [STORAGE_KEY, BACKUP_KEY, SNOOZE_KEY].forEach(k => localStorage.removeItem(k)); hydrate(null); ui.day = defaultDay(); commit(); toast('Dados apagados');
+    [STORAGE_KEY, BACKUP_KEY, SNOOZE_KEY].forEach(k => localStorage.removeItem(k)); hydrate(null); ui.day = defaultDay(); ui.edPage = null; ui.editing = {}; ui.histOpen.clear(); commit(); toast('Dados apagados');
   },
+  'prog-day': el => { ui.progDay = el.dataset.date; render(); },
+  'hist-open': el => { const k = Number(el.dataset.idx); if (!ui.histOpen.delete(k)) ui.histOpen.add(k); render(); },
   'del-history': el => {
     if (!confirm('Remover esta semana do histórico?')) return;
-    state.history.splice(Number(el.dataset.idx), 1); commit(); toast('Semana removida do histórico');
+    const i = Number(el.dataset.idx);
+    state.history.splice(i, 1); ui.histOpen.clear(); commit(); toast('Semana removida do histórico');
+    // o foco vai para a semana de baixo na lista (a mais antiga seguinte) ou, se era a última, para a de cima; sem semanas, para o segmento Histórico
+    const n = state.history.length;
+    (n ? app.querySelector(`[data-act="hist-open"][data-idx="${Math.max(i - 1, 0)}"]`) : app.querySelector('[data-act="seg-prog"][data-v="historico"]'))?.focus({ preventScroll: true });
   },
   'snooze-backup': () => { localStorage.setItem(SNOOZE_KEY, todayISO()); render(); },
   'dismiss-changelog': () => { state.seenChangelog = CONFIG.configVersion; commit(); },
@@ -1746,23 +2056,78 @@ const actions = {
 app.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) return;
+  const seg = el.closest('.seg');
+  if (seg) ui.segFrom = { k: seg.dataset.seg, i: seg.style.getPropertyValue('--i') };
   actions[el.dataset.act]?.(el);
 });
 
+/* ---------- deslizar para apagar (demandas e compromissos) ---------- */
+const SWIPE_OPEN = 88;
+const openW = row => row.classList.contains('two') ? 2 * SWIPE_OPEN : SWIPE_OPEN;
+let swipe = null, suppressUntil = 0, closingTap = false;
+const closeSwipes = except => app.querySelectorAll('.swipe.open').forEach(s => { if (s !== except) s.classList.remove('open'); });
+app.addEventListener('pointerdown', e => {
+  const row = e.target.closest('.swipe'), opened = app.querySelector('.swipe.open');
+  // com uma linha aberta, tocar em outro lugar só a fecha (como no iOS); deslizar outra linha continua valendo
+  closingTap = !!opened && opened !== row;
+  if (closingTap) closeSwipes();
+  if (!row || !e.target.closest('.swipe-fg') || e.button > 0) return;
+  swipe = { row, fg: row.querySelector('.swipe-fg'), id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, base: row.classList.contains('open') ? -openW(row) : 0, on: false };
+});
+app.addEventListener('pointermove', e => {
+  const s = swipe;
+  if (!s || e.pointerId !== s.id) return;
+  const dx = e.clientX - s.x, dy = e.clientY - s.y;
+  if (!s.on) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { swipe = null; return; } // é rolagem
+    if (Math.abs(dx) < 10) return;
+    s.on = true; s.fg.classList.add('drag');
+    try { s.fg.setPointerCapture(e.pointerId); } catch { /* sem captura: segue funcionando */ }
+  }
+  s.dx = Math.min(0, s.base + dx);
+  s.fg.style.transform = `translateX(${s.dx}px)`;
+});
+function endSwipe(e) {
+  if (closingTap) { closingTap = false; suppressUntil = Date.now() + 400; }
+  const s = swipe;
+  if (!s || e.pointerId !== s.id) return;
+  swipe = null;
+  if (!s.on) return;
+  suppressUntil = Date.now() + 400; // o clique que vem depois do arraste não pode marcar/abrir o item
+  s.fg.classList.remove('drag'); s.fg.style.transform = '';
+  if (e.type === 'pointerup' && -s.dx > s.row.offsetWidth * .6) return deleteItem(s.row.dataset.key, s.row.dataset.id);
+  closeSwipes(s.row);
+  s.row.classList.toggle('open', e.type === 'pointerup' && -s.dx > openW(s.row) / 2);
+}
+app.addEventListener('pointerup', endSwipe);
+app.addEventListener('pointercancel', endSwipe);
+app.addEventListener('click', e => {
+  // botões revelados (Editar/Apagar) respondem já; o resto ignora o clique que vem depois do gesto
+  const act = e.target.closest('.swipe.open .swipe-act');
+  if (!act && Date.now() < suppressUntil) { e.preventDefault(); e.stopPropagation(); return; }
+  const open = e.target.closest('.swipe.open');
+  if (open && !act) { open.classList.remove('open'); e.preventDefault(); e.stopPropagation(); }
+}, true);
+
+// Apaga e oferece "Desfazer" (o item volta para a mesma posição, se o dia ainda existir).
+function deleteItem(key, id) {
+  const list = getList(key, true), i = list ? list.findIndex(x => x.id === id) : -1;
+  if (i < 0) return;
+  const [it] = list.splice(i, 1);
+  commit();
+  toast('Apagado', {
+    label: 'Desfazer',
+    run: () => {
+      const l = getList(key, true);
+      if (!l || l.some(x => x.id === id)) return toast('Não deu para desfazer');
+      l.splice(Math.min(i, l.length), 0, it); commit(); toast('Restaurado');
+    }
+  });
+}
+
 app.addEventListener('change', e => {
   const el = e.target;
-  if (el.dataset.edit !== undefined || el.dataset.editIcon !== undefined) {
-    const key = el.dataset.edit ?? el.dataset.editIcon, list = getList(key, true), it = list?.find(x => x.id === el.dataset.id);
-    if (!it) return;
-    const v = el.value.trim();
-    if (el.dataset.editIcon !== undefined) it.icon = v;
-    else if (!v) { el.value = it.text ?? it.label; return toast('O texto não pode ficar vazio'); }
-    else if ('label' in it && !('text' in it)) it.label = v; else it.text = v;
-    commit(); toast('Salvo');
-  } else if (el.dataset.editArea !== undefined) {
-    const it = getList(el.dataset.editArea)?.find(x => x.id === el.dataset.id);
-    if (it) { it.area = el.value; commit(); toast('Salvo'); }
-  } else if (el.dataset.setting) {
+  if (el.dataset.setting) {
     const k = el.dataset.setting, s = state.settings;
     if (k.startsWith('study:')) {
       const v = Number(el.value); if (!(v >= 0)) return render();
@@ -1797,12 +2162,7 @@ app.addEventListener('submit', e => {
   if (!text) return;
   const key = form.dataset.add, list = getList(key, true);
   if (!list) return;
-  const kind = key.split(':')[0], item = { id: uid() };
-  if (kind === 'habits') Object.assign(item, { icon: String(fd.get('icon') || '').trim() || '⭐', label: text, type: 'check', when: fd.get('when') || 'all', enabled: true, custom: true });
-  else if (kind === 'goals') Object.assign(item, { area: fd.get('area') || 'trabalho', text });
-  else if (kind === 'demands') Object.assign(item, { text, done: false });
-  else Object.assign(item, { text }, fd.get('icon') ? { icon: String(fd.get('icon')).trim() } : {});
-  list.push(item);
+  list.push({ id: uid(), text, done: false }); // só a adição rápida de demandas usa este form
   const inputId = form.querySelector('input[name=text]')?.id;
   commit();
   toast('Adicionado');
@@ -1823,17 +2183,26 @@ app.addEventListener('toggle', e => {
 document.querySelector('nav.tabs').addEventListener('click', e => {
   const b = e.target.closest('button[data-tab]');
   if (!b) return;
-  if (b.dataset.tab === 'dia' && ui.tab === 'dia') ui.day = defaultDay();
-  ui.tab = b.dataset.tab; render(); window.scrollTo(0, 0);
+  const to = b.dataset.tab, again = to === ui.tab;
+  // tocar de novo na aba ativa: volta ao topo (e, em Hoje, ao dia de hoje), como no iOS
+  if (again && to === 'dia') ui.day = defaultDay();
+  if (again && to === 'ajustes' && ui.edPage) { ui.edPage = null; ui.slide = 'r'; }
+  goTab(to, again);
 });
+// Troca de aba guardando a rolagem da aba que sai e restaurando a da que entra (ou o topo, com `top`).
+function goTab(to, top) {
+  if (to !== ui.tab) ui.scroll[ui.tab] = window.scrollY;
+  if (top) ui.scroll[to] = 0;
+  ui.tab = to; render(); window.scrollTo(0, ui.scroll[to] || 0);
+}
 
-document.getElementById('themeBtn').addEventListener('click', () => {
-  const order = ['auto', 'light', 'dark'];
-  state.settings.theme = order[(order.indexOf(state.settings.theme) + 1) % 3];
+function setTheme(v) {
+  if (!THEME_OPTS.some(o => o[0] === v) || v === state.settings.theme) return;
+  state.settings.theme = v;
   const swap = () => { applyTheme(); commit(); };
   // Crossfade suave entre claro/escuro (Safari 18+, Chrome); sem suporte, troca direto.
   if (document.startViewTransition && !RM.matches) document.startViewTransition(swap); else swap();
-});
+}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
 /* ============================== Nova semana ============================== */
@@ -1857,20 +2226,194 @@ function openNewWeek() {
   dlg.showModal();
 }
 // Fecha a folha deslizando pra baixo em vez de sumir de uma vez.
-dlgForm.addEventListener('submit', e => {
-  if (RM.matches) return;
-  e.preventDefault();
-  const v = e.submitter?.value || '';
-  dlg.classList.add('closing');
-  setTimeout(() => { dlg.classList.remove('closing'); dlg.close(v); }, 230);
-});
+function closeSheet(d, v = '') {
+  if (RM.matches) return d.close(v);
+  d.classList.add('closing');
+  setTimeout(() => { d.classList.remove('closing'); d.close(v); }, 230);
+}
+dlgForm.addEventListener('submit', e => { e.preventDefault(); closeSheet(dlg, e.submitter?.value || ''); });
 dlg.addEventListener('close', () => {
   if (dlg.returnValue !== 'ok') return;
   const pend = dlgForm._pend || [], chosen = [...dlgForm.querySelectorAll('input[name=carry]:checked')].map(c => pend[Number(c.value)]);
   const from = `${fmtBR(state.week.start)}–${fmtBR(weekEnd())}`;
   startNewWeek({ demands: chosen.filter(p => p.kind === 'demand'), goals: chosen.filter(p => p.kind === 'goal') });
-  ui.tab = 'dia'; render(); window.scrollTo(0, 0);
+  goTab('dia', true);
   toast(`Semana ${from} arquivada. Boa semana! 💪`);
+});
+
+/* ============================== Folha de item (tarefa / compromisso) ============================== */
+const itemDlg = document.getElementById('itemDlg'), itemForm = document.getElementById('itemForm');
+const KIND_LIST = { demand: 'demands', event: 'events' };
+const dayLabel = d => `${WD_SHORT[weekdayIdx(d)]} ${fmtBR(d)}`;
+function openItemSheet({ kind = 'demand', date, id } = {}) {
+  if (!KIND_LIST[kind]) kind = 'demand';
+  const dates = weekDates();
+  if (!dates.includes(date)) date = defaultDay();
+  const it = id ? getList(`${KIND_LIST[kind]}:${date}`)?.find(x => x.id === id) : null;
+  if (id && !it) return;
+  itemForm._ctx = { kind, date, id: it ? id : null, from: document.activeElement?.dataset?.fk };
+  itemForm.dataset.kind = kind;
+  const what = kind === 'event' ? 'compromisso' : 'tarefa';
+  itemForm.innerHTML = `<div class="sheet-bar">
+      <button type="submit" class="bar-ok" value="ok">${it ? 'OK' : 'Adicionar'}</button>
+      <h2 id="itTitle">${it ? `Editar ${what}` : 'Novo item'}</h2>
+      <button type="submit" class="bar-x" value="cancel" formnovalidate>Cancelar</button></div>
+    ${it ? '' : `<fieldset class="seg seg-r" style="--n:2"><legend class="sr-only">Tipo</legend>${[['demand', 'Tarefa'], ['event', 'Compromisso']].map(([v, l]) =>
+      `<label><input type="radio" name="kind" value="${v}"${v === kind ? ' checked' : ''}><span>${l}</span></label>`).join('')}</fieldset>`}
+    <div class="form-g">
+      <label class="frow"><span>Título</span><input type="text" name="text" value="${esc(it?.text || '')}" required maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Obrigatório"></label>
+      <label class="frow"><span>Dia</span><select name="date">${dates.map(d => `<option value="${d}"${d === date ? ' selected' : ''}>${WD_LONG[weekdayIdx(d)]} ${fmtBR(d)}</option>`).join('')}</select></label>
+      <label class="frow ev-only"><span>Horário</span><input type="time" name="time" value="${esc(it?.time || '')}"></label>
+    </div>
+    <p class="muted small ev-only form-note">Sem horário, o compromisso aparece no fim da agenda do dia.</p>
+    ${it ? `<button type="button" class="btn danger block" data-sheet-del>Apagar ${what}</button>` : ''}`;
+  itemDlg.returnValue = '';
+  itemDlg.showModal();
+  if (!it) itemForm.querySelector('input[name=text]').focus();
+}
+itemForm.addEventListener('change', e => { if (e.target.name === 'kind') itemForm.dataset.kind = e.target.value; });
+itemForm.addEventListener('submit', e => {
+  e.preventDefault();
+  if (itemDlg.classList.contains('closing')) return; // toque duplo enquanto a folha desce não salva de novo
+  const v = e.submitter?.value || 'ok';
+  if (v === 'ok' && !(itemForm._ctx.list ? saveListForm() : saveItemForm())) return;
+  closeSheet(itemDlg, v);
+});
+itemForm.addEventListener('click', e => {
+  if (!e.target.closest('[data-sheet-del]') || itemDlg.classList.contains('closing')) return;
+  const c = itemForm._ctx;
+  closeSheet(itemDlg, 'del');
+  deleteItem(c.list || `${KIND_LIST[c.kind]}:${c.date}`, c.id);
+});
+// tocar fora da folha (no fundo escurecido) cancela
+// o render troca as linhas enquanto a folha está aberta: ao fechar, o foco volta para o item (ou o vizinho mais útil)
+itemDlg.addEventListener('close', () => {
+  const c = itemForm._ctx || {};
+  for (const k of [c.focus, c.from, c.list && `new-${c.list}`]) {
+    const el = k && document.querySelector(`[data-fk="${CSS.escape(k)}"]`);
+    el?.focus({ preventScroll: true });
+    if (el && document.activeElement === el) return;
+  }
+});
+itemDlg.addEventListener('click', e => { if (e.target === itemDlg && !itemDlg.classList.contains('closing')) closeSheet(itemDlg, 'cancel'); });
+function saveItemForm() {
+  const c = itemForm._ctx, fd = new FormData(itemForm);
+  const text = String(fd.get('text') || '').trim();
+  if (!text) { toast('Escreva um título'); return false; }
+  const kind = c.id ? c.kind : fd.get('kind') === 'event' ? 'event' : 'demand';
+  const date = weekDates().includes(fd.get('date')) ? fd.get('date') : c.date;
+  const time = kind === 'event' ? sTime(String(fd.get('time') || ''), '') : '';
+  const lk = KIND_LIST[kind];
+  if (c.id) {
+    const from = getList(`${lk}:${c.date}`, true), i = from ? from.findIndex(x => x.id === c.id) : -1;
+    if (i < 0) { toast('Esse item não existe mais'); return true; }
+    const it = from[i];
+    it.text = text;
+    if (kind === 'event') { if (time) it.time = time; else delete it.time; }
+    if (date !== c.date) { from.splice(i, 1); getList(`${lk}:${date}`, true).push(it); }
+    commit(); toast(date !== c.date ? `Movido para ${dayLabel(date)}` : 'Salvo');
+  } else {
+    getList(`${lk}:${date}`, true).push({ id: uid(), text, ...(kind === 'demand' ? { done: false } : time ? { time } : {}) });
+    commit(); toast(`Adicionado em ${dayLabel(date)}`);
+  }
+  return true;
+}
+addBtn.addEventListener('click', () => openItemSheet({ kind: 'demand', date: ui.tab === 'dia' ? ui.day : defaultDay() }));
+backBtn.addEventListener('click', edBack);
+
+/* ---------- folha de edição das listas de Ajustes (metas, hábitos, atividades) ---------- */
+const LIST_WHAT = { goals: ['meta', 'Nova meta'], habits: ['hábito', 'Novo hábito'], fixed: ['atividade', 'Nova atividade'], override: ['atividade', 'Nova atividade'] };
+function openListSheet(key, id) {
+  const [kind, arg] = key.split(/:(.*)/s);
+  if (kind === 'demands' || kind === 'events') return openItemSheet({ kind: kind === 'events' ? 'event' : 'demand', date: arg, id: id || undefined });
+  const list = getList(key), it = id ? list?.find(x => x.id === id) : null;
+  if (!list || !LIST_WHAT[kind] || (id && !it)) return;
+  const [what, novo] = LIST_WHAT[kind];
+  itemForm._ctx = { list: key, id: it ? id : null, from: document.activeElement?.dataset?.fk };
+  itemForm.dataset.kind = kind;
+  itemForm.innerHTML = `<div class="sheet-bar">
+      <button type="submit" class="bar-ok" value="ok">${it ? 'OK' : 'Adicionar'}</button>
+      <h2 id="itTitle">${it ? `Editar ${what}` : novo}</h2>
+      <button type="submit" class="bar-x" value="cancel" formnovalidate>Cancelar</button></div>
+    <div class="form-g">
+      ${kind !== 'goals' ? `<label class="frow"><span>Ícone</span><input type="text" name="icon" value="${esc(it?.icon || '')}" maxlength="4" autocomplete="off" placeholder="🙂"></label>` : ''}
+      <label class="frow"><span>${kind === 'habits' ? 'Nome' : 'Título'}</span><input type="text" name="text" value="${esc(it ? it.text ?? it.label ?? '' : '')}" required maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Obrigatório"></label>
+      ${kind === 'goals' ? `<label class="frow"><span>Área</span><select name="area">${AREAS.map(a => `<option value="${a.id}"${a.id === (it?.area || 'trabalho') ? ' selected' : ''}>${a.icon} ${a.label}</option>`).join('')}</select></label>` : ''}
+      ${kind === 'habits' ? `<label class="frow"><span>Quando</span><select name="when">${Object.entries(WHEN_LABEL).map(([v, l]) => `<option value="${v}"${v === (it?.when || 'all') ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="frow"><span>Ativo</span><input type="checkbox" name="enabled" class="sw-in" role="switch"${!it || it.enabled ? ' checked' : ''}></label>` : ''}
+    </div>
+    ${kind === 'goals' && it?.metric ? `<p class="muted small form-note">Meta automática: o progresso continua sendo calculado sozinho.</p>` : ''}
+    ${kind === 'habits' && it && it.type !== 'check' ? `<p class="muted small form-note">A meta deste hábito fica em Ajustes → Preferências.</p>` : ''}
+    ${kind === 'override' ? `<p class="muted small form-note">Vale só para ${WD_LONG[weekdayIdx(arg)].toLowerCase()} ${fmtBR(arg)}.</p>` : ''}
+    ${it ? `<button type="button" class="btn danger block" data-sheet-del>Apagar ${what}</button>` : ''}`;
+  itemDlg.returnValue = '';
+  itemDlg.showModal();
+  if (!it) itemForm.querySelector('input[name=text]').focus();
+}
+function saveListForm() {
+  const c = itemForm._ctx, kind = c.list.split(':')[0], fd = new FormData(itemForm);
+  const text = String(fd.get('text') || '').trim();
+  if (!text) { toast('Escreva um título'); return false; }
+  const list = getList(c.list, true);
+  let it = c.id ? list?.find(x => x.id === c.id) : null;
+  if (!list || (c.id && !it)) { toast('Esse item não existe mais'); return true; }
+  if (!it) {
+    it = { id: uid() };
+    if (kind === 'habits') Object.assign(it, { type: 'check', custom: true });
+    list.push(it);
+  }
+  if (kind === 'habits') it.label = text; else it.text = text;
+  if (fd.has('icon')) {
+    const ic = String(fd.get('icon')).trim() || (kind === 'habits' && !c.id ? '⭐' : '');
+    if (ic) it.icon = ic; else delete it.icon;
+  }
+  if (kind === 'goals') it.area = AREA[fd.get('area')] ? fd.get('area') : 'trabalho';
+  if (kind === 'habits') { it.when = fd.get('when') in WHEN_LABEL ? fd.get('when') : 'all'; it.enabled = fd.get('enabled') === 'on'; }
+  c.focus = `lr-${c.list}-${it.id}`;
+  commit(); toast(c.id ? 'Salvo' : 'Adicionado');
+  return true;
+}
+
+/* ---------- reordenar no modo Editar: arrastar pela alça ou setas ↑/↓ ---------- */
+app.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.lr-grip');
+  if (!g || e.button > 0) return;
+  const row = g.closest('.lr'), rows = [...row.parentElement.querySelectorAll(':scope > .lr')], i = rows.indexOf(row);
+  e.preventDefault();
+  reo = { row, rows, key: g.dataset.key, id: g.dataset.id, pid: e.pointerId, y: e.clientY, from: i, to: i,
+    h: row.getBoundingClientRect().height, mids: rows.map(r => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; }) };
+  row.classList.add('lift');
+  try { g.setPointerCapture(e.pointerId); } catch { /* sem captura: segue funcionando */ }
+});
+app.addEventListener('pointermove', e => {
+  const r = reo;
+  if (!r || e.pointerId !== r.pid) return;
+  const dy = e.clientY - r.y, cy = r.mids[r.from] + dy;
+  let to = r.from;
+  while (to < r.rows.length - 1 && cy > r.mids[to + 1]) to++;
+  while (to > 0 && cy < r.mids[to - 1]) to--;
+  r.to = to;
+  r.row.style.transform = `translateY(${dy}px)`;
+  // as outras linhas abrem espaço para onde o item vai cair
+  r.rows.forEach((x, i) => { if (x !== r.row) x.style.transform = i > r.from && i <= to ? `translateY(${-r.h}px)` : i < r.from && i >= to ? `translateY(${r.h}px)` : ''; });
+});
+function endReorder(e) {
+  const r = reo;
+  if (!r || e.pointerId !== r.pid) return;
+  reo = null;
+  if (!r.row.isConnected) return;
+  r.rows.forEach(x => { x.style.transform = ''; });
+  r.row.classList.remove('lift');
+  if (e.type === 'pointerup' && r.to !== r.from && reorder(r.key, r.id, r.to)) haptic();
+}
+app.addEventListener('pointerup', endReorder);
+app.addEventListener('pointercancel', endReorder);
+app.addEventListener('keydown', e => {
+  const g = e.target.closest?.('.lr-grip');
+  if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault();
+  const l = getList(g.dataset.key), i = l ? l.findIndex(x => x.id === g.dataset.id) : -1, to = i + (e.key === 'ArrowUp' ? -1 : 1);
+  if (i >= 0 && reorder(g.dataset.key, g.dataset.id, to)) toast(`Posição ${to + 1} de ${l.length}`);
 });
 
 /* ============================== Backup ============================== */
@@ -1908,7 +2451,7 @@ document.getElementById('importFile').addEventListener('change', async e => {
     const s = sanitizeState(data?.app === 'painel-semanal' ? data.state : data);
     if (!s) throw new Error('formato');
     if (!confirm(`Importar backup com a semana ${fmtBR(s.week.start)} e ${s.history.length} semana(s) no histórico? Os dados atuais serão substituídos.`)) return;
-    hydrate(s); ui.day = defaultDay(); applyTheme(); commit(); toast('Backup importado ✔');
+    hydrate(s); ui.day = defaultDay(); ui.editing = {}; ui.histOpen.clear(); applyTheme(); commit(); toast('Backup importado ✔');
   } catch (err) {
     toast('Arquivo inválido. Use um JSON exportado pelo painel.');
   }
@@ -1991,7 +2534,7 @@ async function connectWidget(token) {
     if (!r.ok) throw new Error(`GitHub respondeu ${r.status}`);
     const g = await r.json();
     setWidgetCfg({ token, gistId: g.id, owner: g.owner?.login || '', lastSync: new Date().toISOString(), error: null });
-    wSent = null; ui.open.add('ed-widget'); render(); toast('Widget conectado ✓');
+    wSent = null; render(); toast('Widget conectado ✓');
     loadWidgetScript().catch(() => {});
   } catch (e) {
     toast(e instanceof TypeError ? 'Sem conexão com o GitHub' : e.message);

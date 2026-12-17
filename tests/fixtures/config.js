@@ -5,7 +5,7 @@ const CONFIG = {
   weekStart: '2026-10-26', // segunda-feira da semana atual
 
   // Lista curta do que mudou nesta versão (aparece uma vez no app)
-  changelog: ['🎯 Contagem regressiva da prova AWS na tela Hoje. Ajuste a data em Editar → Preferências quando marcar o exame.'],
+  changelog: ['🎯 Contagem regressiva da prova AWS na tela Hoje. Ajuste a data em Ajustes → Preferências quando marcar o exame.'],
 
   settings: {
     workStartTime: '08:00',     // horário de chegada no trabalho
@@ -81,7 +81,7 @@ const CONFIG = {
     { id: 'h-estudo',     icon: '📚', label: 'Estudar pelo menos 3 h',  type: 'study', when: 'study',    enabled: true },
     { id: 'h-acordar',    icon: '⏰', label: 'Acordar cedo',            type: 'wake',  when: 'all',      enabled: true },
     { id: 'h-comida',     icon: '🥗', label: 'Comer saudável',          type: 'check', when: 'all',      enabled: true },
-    // Extras sugeridos (ative/desative em Editar → Hábitos)
+    // Extras sugeridos (ative/desative em Ajustes → Hábitos)
     { id: 'h-planejar',   icon: '📝', label: 'Planejar o dia (5 min)',          type: 'check', when: 'all', enabled: true, extra: true },
     { id: 'h-leitura',    icon: '📖', label: 'Ler 20 minutos',                  type: 'check', when: 'all', enabled: true, extra: true },
     { id: 'h-sem-celular',icon: '📵', label: 'Sem celular 1 h antes de dormir', type: 'check', when: 'all', enabled: true, extra: true }
