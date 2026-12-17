@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- CSP: o JS é inline (sem build), então 'unsafe-inline' fica; o ganho é bloquear plugins, <base> e
+     requisições para qualquer lugar além do próprio site e da API do GitHub (widget). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Painel Semanal</title>
 <meta name="description" content="Painel semanal de hábitos, metas e tarefas">
 <meta name="theme-color" content="#f2f2f7">
@@ -643,7 +646,8 @@ function freshState() {
 /* Mescla listas por id: aplica o que o CONFIG mudou, preserva o que o usuário
    adicionou/editou/removeu no painel e as marcações (done). */
 function mergeList(cur, base, next) {
-  cur = cur || []; base = base || []; next = next || [];
+  const list = v => Array.isArray(v) ? v.filter(isObj) : []; // base vem de dados salvos: pode estar malformado
+  cur = list(cur); base = list(base); next = list(next);
   const bMap = new Map(base.map(i => [i.id, i])), nMap = new Map(next.map(i => [i.id, i]));
   const out = [];
   for (const item of cur) {
@@ -692,13 +696,133 @@ function applyConfigUpdate() {
   s.configVersion = CONFIG.configVersion;
 }
 
-function isValidState(s) {
-  return s && s.schema === SCHEMA && s.week && isISODate(s.week.start) && s.week.days &&
-    Array.isArray(s.habits) && Array.isArray(s.goals) && Array.isArray(s.fixed) && Array.isArray(s.history) && s.settings;
+/* Dados de fora (localStorage, backup importado) não são confiáveis: normaliza os tipos que o
+   render usa e descarta o que não dá pra consertar. Campos desconhecidos ficam como estão
+   (nunca vão para a tela), então um backup válido volta idêntico. */
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const sStr = v => typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : '';
+// ids viram chave de objeto (day.habits[id]): '__proto__', 'constructor' etc. quebrariam as marcações.
+const okId = id => typeof id === 'string' && id !== '' && id.length <= 100 && !(id in Object.prototype);
+function sNum(v, min, max, def) {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
+}
+const sPct = v => v == null ? null : sNum(v, 0, 1, null);
+const sTime = (v, def) => typeof v === 'string' && /^\d{2}:\d{2}$/.test(v) ? v : def;
+const sDays = (v, def) => Array.isArray(v) ? [...new Set(v.filter(x => Number.isInteger(x) && x >= 0 && x <= 6))] : clone(def);
+const sObj = (v, fix) => {
+  const out = {};
+  if (isObj(v)) for (const [k, x] of Object.entries(v)) { const y = okId(k) ? fix(x) : undefined; if (y !== undefined) out[k] = y; }
+  return out;
+};
+function sList(list, fix = () => {}) {
+  if (!Array.isArray(list)) return [];
+  const out = [], seen = new Set();
+  for (const raw of list) {
+    if (!isObj(raw)) continue;
+    const id = typeof raw.id === 'number' ? String(raw.id) : raw.id;
+    if (!okId(id) || seen.has(id)) continue;
+    const it = { ...raw, id };
+    if ('icon' in it) it.icon = sStr(it.icon);
+    if ('text' in it || !('label' in it)) it.text = sStr(it.text);
+    for (const k of ['done', 'carried', 'once', 'extra', 'custom']) if (k in it) it[k] = it[k] === true;
+    fix(it);
+    seen.add(id); out.push(it);
+  }
+  return out;
+}
+const fixHabit = h => {
+  h.label = sStr(h.label);
+  if (!['check', 'water', 'study', 'wake'].includes(h.type)) h.type = 'check';
+  if (!(h.when in WHEN_LABEL)) h.when = 'all';
+  h.enabled = h.enabled === true;
+};
+const fixGoal = g => {
+  if (!AREA[g.area]) g.area = 'trabalho';
+  if ('metric' in g && typeof g.metric !== 'string') delete g.metric;
+};
+const fixDemand = x => { x.done = x.done === true; };
+const sMark = v => typeof v === 'boolean' ? v : typeof v === 'number' ? sNum(v, 0, 1000, undefined) : undefined;
+
+function sanitizeSettings(raw) {
+  const d = { ...clone(CONFIG.settings), theme: 'auto' }, s = isObj(raw) ? { ...raw } : {};
+  s.workStartTime = sTime(s.workStartTime, d.workStartTime);
+  s.wakeTarget = sTime(s.wakeTarget, d.wakeTarget);
+  s.waterGoalLiters = sNum(s.waterGoalLiters, 0.25, 30, d.waterGoalLiters);
+  s.bottleLiters = sNum(s.bottleLiters, 0.1, 5, d.bottleLiters);
+  s.studyStep = sNum(s.studyStep, 0.1, 4, d.studyStep);
+  s.studySplit = Array.isArray(s.studySplit) ? sList(s.studySplit, x => { x.label = sStr(x.label); x.hours = sNum(x.hours, 0, 24, 0); }) : d.studySplit;
+  s.workDays = sDays(s.workDays, d.workDays);
+  s.studyDays = sDays(s.studyDays, d.studyDays);
+  s.restDays = sDays(s.restDays, d.restDays);
+  s.streakMinPct = sNum(s.streakMinPct, 0, 1, d.streakMinPct);
+  const g = isObj(s.gameReward) ? s.gameReward : d.gameReward;
+  s.gameReward = { ...g, enabled: g.enabled === true, dailyMax: sNum(g.dailyMax, 0, 1440, 90), minPct: sNum(g.minPct, 0, 1, 0.5) };
+  s.examLabel = sStr(s.examLabel ?? d.examLabel);
+  s.examDate = isISODate(s.examDate) || s.examDate === '' ? s.examDate : d.examDate || '';
+  if (!['auto', 'light', 'dark'].includes(s.theme)) s.theme = 'auto';
+  return s;
+}
+
+function sanitizeDay(raw) {
+  if (!isObj(raw)) return null;
+  return {
+    ...raw,
+    onTime: raw.onTime === true,
+    fixedDone: sObj(raw.fixedDone, v => v === true),
+    habits: sObj(raw.habits, sMark),
+    study: sObj(raw.study, v => sNum(v, 0, 24, undefined)),
+    gamePlayed: sNum(raw.gamePlayed, 0, 1440, 0),
+    demands: sList(raw.demands, fixDemand),
+    events: sList(raw.events),
+    fixedOverride: Array.isArray(raw.fixedOverride) ? sList(raw.fixedOverride) : null
+  };
+}
+
+function sanitizeHistoryWeek(w) {
+  if (!isObj(w) || !isISODate(w.start) || !isISODate(w.end)) return null;
+  const out = { ...w };
+  const sm = isObj(w.summary) ? { ...w.summary } : {};
+  sm.overall = sPct(sm.overall);
+  sm.areas = Object.fromEntries(AREAS.map(a => [a.id, sPct(sm.areas?.[a.id])]));
+  sm.days = Array.isArray(sm.days) ? sm.days.slice(0, 7).map(sPct) : [];
+  if ('goals' in sm) sm.goals = { done: sNum(sm.goals?.done, 0, 1e4, 0), total: sNum(sm.goals?.total, 0, 1e4, 0) };
+  out.summary = sm;
+  out.goals = (Array.isArray(w.goals) ? w.goals : []).filter(isObj).map(g => ({
+    ...g, area: sStr(g.area), text: sStr(g.text), done: g.done === true, metric: typeof g.metric === 'string' ? g.metric : null
+  }));
+  out.habits = sList(w.habits, h => { h.label = sStr(h.label); h.icon = sStr(h.icon); });
+  out.days = (Array.isArray(w.days) ? w.days : []).filter(d => isObj(d) && isISODate(d.date)).slice(0, 7).map(d => ({
+    ...d, pct: sPct(d.pct), habitDone: sObj(d.habitDone, v => v === null || typeof v === 'boolean' ? v : undefined)
+  }));
+  return out;
+}
+
+/** Devolve um estado seguro para usar, ou null se não der pra aproveitar. */
+function sanitizeState(raw) {
+  if (!isObj(raw) || raw.schema !== SCHEMA || !isObj(raw.week) || !isISODate(raw.week.start)) return null;
+  const start = raw.week.start, days = {};
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(start, i), day = sanitizeDay(raw.week.days?.[d]);
+    if (day) days[d] = day;
+  }
+  const fixed = Array.from({ length: 7 }, (_, i) => sList(Array.isArray(raw.fixed) ? raw.fixed[i] : CONFIG.fixed[i]));
+  return {
+    ...raw,
+    configVersion: sNum(raw.configVersion, 0, 1e6, 0),
+    seenChangelog: sNum(raw.seenChangelog, 0, 1e6, 0),
+    base: isObj(raw.base) ? raw.base : undefined,
+    settings: sanitizeSettings(raw.settings),
+    habits: Array.isArray(raw.habits) ? sList(raw.habits, fixHabit) : clone(CONFIG.habits),
+    goals: Array.isArray(raw.goals) ? sList(raw.goals, fixGoal) : clone(CONFIG.goals),
+    fixed,
+    week: { ...raw.week, goalsDone: sObj(raw.week.goalsDone, v => typeof v === 'boolean' ? v : undefined), days },
+    history: (Array.isArray(raw.history) ? raw.history : []).map(sanitizeHistoryWeek).filter(Boolean)
+  };
 }
 
 function hydrate(obj) {
-  state = isValidState(obj) ? obj : freshState();
+  state = sanitizeState(obj) || freshState();
   // garante a integridade dos dias da semana
   for (const d of weekDates()) {
     const day = state.week.days[d] || (state.week.days[d] = buildWeek(state.week.start).days[d]);
@@ -924,7 +1048,7 @@ function defaultDay() {
 /* ============================ Componentes ============================ */
 function bar(p, color = 'var(--primary)', label = '', cls = '', key = '') {
   const v = Math.round(clamp01(p) * 100);
-  const rk = key ? ` data-rk="${key}" data-t="bar" data-v="${v / 100}"` : '';
+  const rk = key ? ` data-rk="${esc(key)}" data-t="bar" data-v="${v / 100}"` : '';
   return `<span class="bar ${cls}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${esc(label)}"><span${rk} style="width:${v}%;background:${color}"></span></span>`;
 }
 function progRow(label, p, color) {
@@ -949,7 +1073,7 @@ const streakBadge = n => n > 1 ? `<span class="streak" aria-label="Sequência de
 // Arco de progresso. Com `key`, o render() anima do valor anterior até o novo (rodinha completando).
 function arcC(r, p, color, sw, key) {
   const c = 2 * Math.PI * r, v = p == null ? 0 : clamp01(p);
-  const rk = key ? ` data-rk="${key}" data-v="${v.toFixed(4)}" data-c="${c.toFixed(2)}"` : '';
+  const rk = key ? ` data-rk="${esc(key)}" data-v="${v.toFixed(4)}" data-c="${c.toFixed(2)}"` : '';
   return `<circle class="arc${v < .004 ? ' z' : ''}" cx="50" cy="50" r="${r.toFixed(2)}" transform="rotate(-90 50 50)"${rk} style="stroke:${color};stroke-width:${sw};stroke-dasharray:${c.toFixed(2)}px ${c.toFixed(2)}px;stroke-dashoffset:${(c * (1 - v)).toFixed(2)}px"/>`;
 }
 const trackC = (r, p, color, sw) => `<circle class="trk" cx="50" cy="50" r="${r.toFixed(2)}" style="stroke:${color};stroke-width:${sw};opacity:${p == null ? .08 : .2}"/>`;
@@ -970,7 +1094,7 @@ function ring1(p, color, key, { sw = 13, tick = false, cls = '' } = {}) {
   const r = 50 - sw / 2 - .5, full = p != null && p >= 1;
   return `<svg class="ring1 ${cls}${full ? ' full' : ''}" viewBox="0 0 100 100" aria-hidden="true">${trackC(r, p, color, sw)}${arcC(r, p, color, sw, key)}${tick ? `<path class="tick" d="M32 52l12 12 24-26" style="stroke:${color}"/>` : ''}</svg>`;
 }
-const numEl = (p, key, cls = '') => `<span class="${cls}"${p == null ? '' : ` data-rk="${key}" data-t="num" data-v="${p.toFixed(4)}"`}>${pctTxt(p)}</span>`;
+const numEl = (p, key, cls = '') => `<span class="${cls}"${p == null ? '' : ` data-rk="${esc(key)}" data-t="num" data-v="${p.toFixed(4)}"`}>${pctTxt(p)}</span>`;
 function legend(ap, k, notes = {}) {
   return `<div class="legend4">${AREAS.map(a => {
     const p = ap[a.id];
@@ -1067,13 +1191,14 @@ function cardHealth(d, wd, day) {
     const fx = fixedFor(d);
     if (!fx.length) h += `<p class="muted small">Nenhuma atividade fixa hoje.</p>`;
     fx.forEach(f => {
-      h += checkBtn({ fk: `fx-${d}-${f.id}`, act: 'toggle-fixed', data: `data-date="${d}" data-id="${esc(f.id)}"`, label: `${f.icon ? f.icon + ' ' : ''}${esc(f.text)}`, done: !!day.fixedDone[f.id], sub: day.fixedOverride && f === fx[0] ? 'Treino diferente do padrão' : '' });
+      h += checkBtn({ fk: `fx-${d}-${f.id}`, act: 'toggle-fixed', data: `data-date="${d}" data-id="${esc(f.id)}"`, label: `${f.icon ? esc(f.icon) + ' ' : ''}${esc(f.text)}`, done: !!day.fixedDone[f.id], sub: day.fixedOverride && f === fx[0] ? 'Treino diferente do padrão' : '' });
     });
   }
   return h + '</div></section>';
 }
 
 function counterRow({ fk, act, data, label, value, goal, unit, done, step, p, color, key, extra = '' }) {
+  fk = esc(fk);
   return `<div class="counter-row ${done ? 'done' : ''}" data-fk="${fk}-row">
     <span class="box" aria-hidden="true">${ring1(p, color, key, { sw: 14, tick: true })}</span>
     <div class="lbl">${label}<small>${num(value)} / ${num(goal)} ${unit}</small>${extra}</div>
@@ -1105,7 +1230,7 @@ function cardHabits(d, wd, day, sMap) {
   if (!enabled.length) h += `<p class="muted small">Nenhum hábito ativo. Ative em Editar → Hábitos.</p>`;
   enabled.forEach(hb => {
     const applies = habitApplies(hb, wd), st = streakBadge(streak(hb.id, sMap));
-    const label = `${hb.icon ? hb.icon + ' ' : ''}${esc(hb.label)}`;
+    const label = `${hb.icon ? esc(hb.icon) + ' ' : ''}${esc(hb.label)}`;
     if (!applies) { na.push(esc(hb.label)); return; }
     if (hb.type === 'water') {
       const v = day.habits[hb.id] || 0, goal = bottlesGoal(), L = Number(state.settings.bottleLiters) || 1;
@@ -1248,7 +1373,7 @@ function renderCharts() {
   h += `<section class="card">${cardH('🔥', 'Hábitos e sequências')}<div style="overflow-x:auto"><table class="heat">
     <thead><tr><th scope="col" class="sr-only">Hábito</th>${dates.map(d => `<th scope="col">${WD_SHORT[weekdayIdx(d)][0]}</th>`).join('')}<th scope="col">🔥</th></tr></thead><tbody>`;
   state.habits.filter(x => x.enabled).forEach(hb => {
-    h += `<tr><th scope="row" class="h" title="${esc(hb.label)}">${hb.icon || ''} ${esc(hb.label)}</th>`;
+    h += `<tr><th scope="row" class="h" title="${esc(hb.label)}">${esc(hb.icon)} ${esc(hb.label)}</th>`;
     dates.forEach(d => {
       const v = live[d][hb.id], score = v === null ? null : habitScore(hb, state.week.days[d]);
       let cls = 'c-miss', txt = '', lab = 'não feito';
@@ -1293,7 +1418,7 @@ function renderHistory() {
       <div class="sub-h">Hábitos (dias cumpridos)</div>
       <ul class="small">${(w.habits || []).map(hb => {
         const vals = (w.days || []).map(d => d.habitDone?.[hb.id]).filter(v => v !== null && v !== undefined);
-        return `<li>${hb.icon || ''} ${esc(hb.label)}: ${vals.filter(Boolean).length}/${vals.length}</li>`;
+        return `<li>${esc(hb.icon)} ${esc(hb.label)}: ${vals.filter(Boolean).length}/${vals.length}</li>`;
       }).join('')}</ul>
       <button type="button" class="btn sm danger" data-act="del-history" data-idx="${idx}">Remover do histórico</button>
     </div></details>`;
@@ -1780,8 +1905,8 @@ document.getElementById('importFile').addEventListener('change', async e => {
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
-    const s = data?.app === 'painel-semanal' ? data.state : data;
-    if (!isValidState(s)) throw new Error('formato');
+    const s = sanitizeState(data?.app === 'painel-semanal' ? data.state : data);
+    if (!s) throw new Error('formato');
     if (!confirm(`Importar backup com a semana ${fmtBR(s.week.start)} e ${s.history.length} semana(s) no histórico? Os dados atuais serão substituídos.`)) return;
     hydrate(s); ui.day = defaultDay(); applyTheme(); commit(); toast('Backup importado ✔');
   } catch (err) {

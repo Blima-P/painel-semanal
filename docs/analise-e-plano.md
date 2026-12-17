@@ -40,11 +40,11 @@ Cada milestone vira **um commit**. Antes de cada commit, as mudanças passam por
 - Workflow `.github/workflows/test.yml` rodando `npm test` em push/PR.
 
 **DoD**
-- [ ] `npm test` passa localmente, do zero (`npm ci && npm test`).
-- [ ] Cobre os 7 grupos de lógica listados acima, incluindo casos de borda (dia de descanso, hoje em aberto, semana pulada).
-- [ ] Nenhuma mudança de comportamento no app (`index.html` intacto).
-- [ ] CI configurado; README explica como rodar os testes.
-- [ ] Rubber duck sem achados críticos pendentes.
+- [x] `npm test` passa localmente, do zero (`npm ci && npm test`).
+- [x] Cobre os 7 grupos de lógica listados acima, incluindo casos de borda (dia de descanso, hoje em aberto, semana pulada).
+- [x] Nenhuma mudança de comportamento no app (`index.html` intacto).
+- [x] CI configurado; README explica como rodar os testes.
+- [x] Rubber duck sem achados críticos pendentes.
 
 ### M2 — Segurança: fechar o XSS e endurecer a importação
 **Entregas**
@@ -54,11 +54,11 @@ Cada milestone vira **um commit**. Antes de cada commit, as mudanças passam por
 - Testes de regressão: backup malicioso não cria elementos/handlers; backup malformado é reparado ou rejeitado com aviso, sem tela branca.
 
 **DoD**
-- [ ] Teste com payload `<img src=x onerror=…>` em `icon`, `id` e `label` não executa nem injeta elementos.
-- [ ] Teste de import com tipos errados não lança exceção no render.
-- [ ] CSP não quebra o app (todas as abas renderizam nos testes; sem violação no console).
-- [ ] Backups antigos válidos continuam importando idênticos (teste de ida e volta).
-- [ ] Rubber duck sem achados críticos pendentes.
+- [x] Teste com payload `<img src=x onerror=…>` em `icon`, `id` e `label` não executa nem injeta elementos.
+- [x] Teste de import com tipos errados não lança exceção no render.
+- [x] CSP não quebra o app (todas as abas renderizam nos testes; sem violação no console).
+- [x] Backups antigos válidos continuam importando idênticos (teste de ida e volta).
+- [x] Rubber duck sem achados críticos pendentes.
 
 ### M3 — Confiabilidade offline e versão do cache
 **Entregas**
@@ -89,3 +89,17 @@ Revisores independentes (agentes de *code review*), cada um num modelo de fornec
 | Claude Haiku 4.5 (Anthropic) | Nenhum achado relevante. | — |
 
 **DoD M1:** ✅ `npm ci && npm test` do zero (33 testes) · ✅ 7 grupos de lógica cobertos · ✅ `index.html` intacto · ✅ CI + README · ✅ achados resolvidos.
+
+
+### M2 — segurança
+| Revisor (modelo) | Achado | Decisão |
+|---|---|---|
+| GPT‑5.3‑codex (OpenAI) | `base` malformado (ex.: `base.habits = {}`) passava pelo `sanitizeState` e, na próxima atualização do `CONFIG`, `mergeList` lançava `base.map is not a function`. | ✅ Corrigido: `mergeList` só aceita listas de objetos. Teste de regressão. |
+| MAI‑code‑2 (Microsoft) | Mesmo achado do `base`, com o agravante de que o estado quebrado fica salvo e o app abre em branco **sempre**. | ✅ Mesmo conserto (achado confirmado por dois modelos independentes). |
+| MAI‑code‑2 (Microsoft) | O sanitize cortava textos em 500 caracteres e listas em 1000 itens, limites que a interface não tem: um backup válido perderia dados em silêncio. | ✅ Corrigido: só coerção de tipo, sem corte. Teste com texto de 5000 caracteres, emoji compostos e 1200 metas. |
+| MAI‑code‑2 (Microsoft) | Ids como `__proto__`/`constructor` passavam: `day.habits["__proto__"]` aponta para `Object.prototype`, o hábito aparece marcado e não desmarca. O histórico nem validava ids. | ✅ Corrigido: `okId` rejeita nomes de `Object.prototype` nas listas, nos mapas de marcação e no histórico. Teste de regressão. |
+| Claude Haiku 4.5 (Anthropic) | Nenhum achado relevante. | — |
+
+Verificações extras do autor: (1) os testes de segurança **falham** no código antigo (8 de 10) e passam no novo; um teste de XSS passava por engano porque só olhava a última aba, e foi corrigido para checar aba por aba. (2) CSP validada num Edge real (headless): as 5 abas renderizam, o service worker registra e não há violação no console.
+
+**DoD M2:** ✅ payload XSS não injeta em nenhuma aba · ✅ tipos errados não quebram o render · ✅ CSP sem violações · ✅ ida e volta idêntica · ✅ achados resolvidos (61 testes).
