@@ -1,0 +1,18 @@
+{
+  "name": "painel-semanal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ferramentas de desenvolvimento do Painel Semanal (o app publicado não usa dependências).",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "cache:bump": "node scripts/cache-bump.js"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
+
