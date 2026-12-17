@@ -39,14 +39,14 @@ e revisão "rubber duck" por 3 agentes de modelos diferentes (GPT, MAI e Claude 
 
 ### R1. Fundação e navegação
 - 4 abas: **Hoje**, **Semana**, **Progresso** (gráficos + histórico) e **Ajustes**.
-- Tema sai do cabeçalho; fica em Ajustes. No cabeçalho entra o botão **+** (adição rápida, usado no R2).
+- Tema sai do cabeçalho; fica em **Ajustes → Aparência** (controle segmentado). O botão **+** do cabeçalho entra no R2, junto com a adição rápida.
 - Ícones da tab bar com estado ativo preenchido; tab bar e barra de título com blur.
 - Troca de aba guarda e restaura a posição de rolagem de cada aba.
 - **DoD**
-  - [ ] 4 abas funcionando; Histórico acessível dentro de Progresso.
-  - [ ] Tema configurável em Ajustes; nenhum botão de tema no cabeçalho.
-  - [ ] Rolagem de cada aba preservada ao voltar.
-  - [ ] Testes adaptados às novas abas e todos passando; sem erros de console.
+  - [x] 4 abas funcionando; Histórico acessível dentro de Progresso.
+  - [x] Tema configurável em Ajustes; nenhum botão de tema no cabeçalho.
+  - [x] Rolagem de cada aba preservada ao voltar.
+  - [x] Testes adaptados às novas abas e todos passando; sem erros de console.
 
 ### R2. Hoje: agenda + checklist limpo
 - Hero compacto: anéis menores + % + status + sequência; legenda vira uma linha de pílulas.
@@ -92,4 +92,12 @@ e revisão "rubber duck" por 3 agentes de modelos diferentes (GPT, MAI e Claude 
 
 ## Registro do rubber duck
 
-(preenchido a cada milestone)
+### R1
+| Revisor | Achado | Decisão |
+|---|---|---|
+| GPT-5.3 Codex + MAI-Code-2 | Abrir um dia pela lista da Semana (`open-day`) não guardava a rolagem da Semana | ✅ Corrigido: toda troca de aba passa por `goTab()` (tab bar, `open-day`, nova semana). Teste de regressão |
+| MAI-Code-2 | Escolher um segmento pelo teclado jogava o foco no `<body>` (o render recria o DOM) | ✅ Corrigido: botões do segmento têm `data-fk` e o foco volta para o escolhido. Teste de regressão |
+| GPT-5.3 Codex | Teste de rolagem só cobria Hoje ⇄ Semana | ✅ Ampliado para as 4 abas |
+| Claude Haiku 4.5 | Nenhum problema | — |
+
+Os 2 testes de regressão falham no código antes da correção e passam depois.

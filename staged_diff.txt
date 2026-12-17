@@ -1,0 +1,532 @@
+diff --git a/README.md b/README.md
+index 1005e4f..9a154ff 100644
+--- a/README.md
++++ b/README.md
+@@ -21,7 +21,7 @@ Meu painel de hábitos, metas e tarefas da semana. Feito pra usar no celular, fu
+ - 🎮 **Tempo de jogo como recompensa**: você libera minutos de jogo conforme cumpre o dia — joga sem culpa
+ - 🎯 **Contagem regressiva** da prova/meta (AWS CLF-C02) na tela Hoje
+ - Barras de progresso, gráficos e sequência 🔥 de cada hábito
+-- Botão **Nova semana**, com histórico e comparação entre semanas
++- Botão **Nova semana**, com histórico e comparação entre semanas (aba **Progresso → Histórico**)
+ - Backup em JSON (exportar e importar)
+ - Widget do iPhone com a sequência de dias (via Scriptable)
+ - Modo claro e escuro
+@@ -49,10 +49,10 @@ Meu painel de hábitos, metas e tarefas da semana. Feito pra usar no celular, fu
+ Sim: todas as semanas ficam guardadas **até você apagar**, sem limite. O app ainda pede ao iOS armazenamento persistente. Só cuidado com três coisas:
+ - **Use sempre pelo ícone da tela inicial.** No iPhone, o app instalado e a aba do Safari guardam dados **separados**.
+ - **Apagar o ícone** do app ou **limpar os dados do Safari** (Ajustes → Safari → Limpar Histórico e Dados) apaga tudo.
+-- Exporte um backup de vez em quando em Editar → Backup → **Exportar JSON**. No iPhone, abre a folha de compartilhar: escolha **Salvar em Arquivos** (ou iCloud Drive / WhatsApp). Para restaurar, use **Importar JSON** → **Escolher Arquivo**. O app avisa quando passar 1 mês sem backup.
++- Exporte um backup de vez em quando em Ajustes → Backup → **Exportar JSON**. No iPhone, abre a folha de compartilhar: escolha **Salvar em Arquivos** (ou iCloud Drive / WhatsApp). Para restaurar, use **Importar JSON** → **Escolher Arquivo**. O app avisa quando passar 1 mês sem backup.
+ 
+ ### Visual
+-Ele foi feito pra parecer app de iPhone: título grande, abas embaixo com efeito de vidro, anéis de progresso no estilo do app Fitness (🔵 Trabalho, 🔴 Saúde, 🟣 Estudos, 🟠 Hábitos), listas no estilo Lembretes e chaves de liga/desliga iguais às do iOS. Segue o modo claro/escuro do iPhone, ou você troca no botão do canto superior. No iOS 18+, marcar um item dá uma vibraçãozinha.
++Ele foi feito pra parecer app de iPhone: título grande, abas embaixo com efeito de vidro, anéis de progresso no estilo do app Fitness (🔵 Trabalho, 🔴 Saúde, 🟣 Estudos, 🟠 Hábitos), listas no estilo Lembretes e chaves de liga/desliga iguais às do iOS. Segue o modo claro/escuro do iPhone, ou você escolhe em **Ajustes → Aparência**. No iOS 18+, marcar um item dá uma vibraçãozinha.
+ 
+ Ao marcar algo, a rodinha se completa e desenha o ✓, os % sobem animados e a troca de aba/dia é suave. Quando o dia fecha em 100%, cai confete 🎉. Na aba Semana, as metas ficam recolhidas em **Metas da semana**: toque para abrir. Se o iPhone estiver com "Reduzir movimento" ligado, as animações são desligadas.
+ 
+@@ -65,20 +65,20 @@ Em vez de jogar e se cobrar depois, o painel transforma o jogo em **prêmio por
+ - Use o contador **+/−** pra registrar quanto já jogou e ver quanto ainda "cabe" sem culpa.
+ - O tempo de jogo **não entra** nas rodinhas de progresso: ele é consequência do seu dia, não mais uma tarefa.
+ 
+-Ajuste em **Editar → Preferências**: ligar/desligar, minutos liberados num dia 100% (padrão 90) e o % mínimo pra liberar (padrão 50%).
++Ajuste em **Ajustes → Preferências**: ligar/desligar, minutos liberados num dia 100% (padrão 90) e o % mínimo pra liberar (padrão 50%).
+ 
+ ### 🎯 Contagem regressiva da prova
+ 
+ Na tela **Hoje** aparece quantos dias faltam para a sua prova/meta (começa apontando para a **AWS Cloud Practitioner — CLF-C02**). O recado muda conforme a data chega perto: mais de um mês ("dá tempo, comece hoje"), reta final ("foco em simulados"), véspera ("durma bem") e no dia ("manda ver 🍀").
+ 
+-Em **Editar → Preferências** você muda o **nome** e a **data** da prova. Assim que marcar o exame, é só colocar a data certa; deixe a data **vazia** para esconder o contador.
++Em **Ajustes → Preferências** você muda o **nome** e a **data** da prova. Assim que marcar o exame, é só colocar a data certa; deixe a data **vazia** para esconder o contador.
+ 
+ ### 📲 Widget do iPhone (sequência de dias)
+ 
+ App da web não pode ter widget próprio no iPhone, então o widget roda no **Scriptable** (app gratuito que faz widgets por script). Ele mostra a sequência de dias seguidos, o % de hoje, os 4 anéis por área e a semana. Ele fica laranja quando a sequência está em risco e azul quando o dia está garantido.
+ 
+ 1. Instale o **Scriptable** na App Store.
+-2. No painel: Editar → **Widget do iPhone** → toque em **Crie uma chave no GitHub**. Deixe marcado só **gist**, escolha a validade (pode ser *No expiration*), toque em **Generate token** e copie a chave (`ghp_…`).
++2. No painel: Ajustes → **Widget do iPhone** → toque em **Crie uma chave no GitHub**. Deixe marcado só **gist**, escolha a validade (pode ser *No expiration*), toque em **Generate token** e copie a chave (`ghp_…`).
+ 3. Cole a chave no painel e toque em **Conectar**.
+ 4. Toque em **Copiar script**. Abra o Scriptable, toque em **+**, cole, renomeie o script para **Painel** e toque em **OK**.
+ 5. Na tela de início: segure num espaço vazio → **Editar** → **Adicionar widget** → **Scriptable** → pequeno ou médio. Toque no widget e, em **Script**, escolha **Painel**.
+@@ -87,7 +87,7 @@ Também funciona na tela bloqueada (circular, retangular e em linha). **Tocar no
+ 
+ - **Sequência** = dias seguidos com pelo menos **80%** feito. O % muda em `CONFIG.settings.streakMinPct`. No domingo só contam os hábitos (sem treino nem estudo), e o dia de hoje ainda em aberto não quebra a sequência.
+ - O painel envia só números (% e sequência) para um **Gist secreto** no seu GitHub, na hora em que você marca algo.
+-- **Atualização automática (vem ligada):** depois de cada marcação, o Scriptable abre por um instante com os dados novos e volta sozinho pro painel, e o widget já mostra o novo valor. Funciona até sem internet; o script precisa se chamar **Painel**. Dá pra desligar em Editar → Widget do iPhone → **Atualizar o widget a cada marcação**. Desligado, quem decide quando o widget redesenha é o iOS (normalmente a cada 5–15 min), e aparece o botão **↻ Atualizar widget** na tela Hoje.
++- **Atualização automática (vem ligada):** depois de cada marcação, o Scriptable abre por um instante com os dados novos e volta sozinho pro painel, e o widget já mostra o novo valor. Funciona até sem internet; o script precisa se chamar **Painel**. Dá pra desligar em Ajustes → Widget do iPhone → **Atualizar o widget a cada marcação**. Desligado, quem decide quando o widget redesenha é o iOS (normalmente a cada 5–15 min), e aparece o botão **↻ Atualizar widget** na tela Hoje.
+ - **A chave do GitHub:** é grátis. Dura o prazo que você escolheu ao criar (*No expiration* = até você apagar), mas o GitHub apaga sozinho chaves que ficam 1 ano sem uso. Com a permissão **gist**, ela só mexe nos seus Gists, nada dos repositórios. Se vencer, o painel mostra "chave expirada": crie outra e toque em Conectar de novo. Para cancelar: github.com/settings/tokens → Delete.
+ - A chave fica **só no celular**: não vai no backup nem no código. Para parar, use **Desconectar**.
+ 
+@@ -95,20 +95,21 @@ Também funciona na tela bloqueada (circular, retangular e em linha). **Tocar no
+ 
+ ## ✏️ Como editar (sem mexer em código)
+ 
+-Tudo pelo próprio app, na aba **Editar**:
++Tudo pelo próprio app, na aba **Ajustes**:
+ 
+ | O quê | Onde |
+ |---|---|
+-| Horário do trabalho, horário de acordar, meta de água, horas de estudo, tema | Editar → **Preferências** |
+-| Recompensa de jogo (ligar/desligar, minutos liberados, % mínimo) | Editar → **Preferências** |
+-| Nome e data da prova/meta (contagem regressiva) | Editar → **Preferências** |
+-| Metas da semana (adicionar, editar, remover, ↑↓ reordenar) | Editar → **Metas semanais** |
+-| Treino padrão de cada dia | Editar → **Atividades fixas** |
+-| Demandas de cada dia | Editar → **Demandas por dia** ou direto no card **Trabalho** da aba Hoje |
+-| Compromissos, provas e prazos | Editar → **Compromissos** |
+-| Ligar/desligar os hábitos extras, criar hábito novo | Editar → **Hábitos** (chave liga/desliga) |
++| Horário do trabalho, horário de acordar, meta de água, horas de estudo | Ajustes → **Preferências** |
++| Tema (automático, claro, escuro) | Ajustes → **Aparência** |
++| Recompensa de jogo (ligar/desligar, minutos liberados, % mínimo) | Ajustes → **Preferências** |
++| Nome e data da prova/meta (contagem regressiva) | Ajustes → **Preferências** |
++| Metas da semana (adicionar, editar, remover, ↑↓ reordenar) | Ajustes → **Metas semanais** |
++| Treino padrão de cada dia | Ajustes → **Atividades fixas** |
++| Demandas de cada dia | Ajustes → **Demandas por dia** ou direto no card **Trabalho** da aba Hoje |
++| Compromissos, provas e prazos | Ajustes → **Compromissos** |
++| Ligar/desligar os hábitos extras, criar hábito novo | Ajustes → **Hábitos** (chave liga/desliga) |
+ | Treino diferente só num dia | Aba Hoje → card **Saúde** → Editar |
+-| Backup | Editar → **Backup (JSON)** |
++| Backup | Ajustes → **Backup (JSON)** |
+ 
+ ### Nova semana
+ No domingo à noite ou na segunda, vá em **Semana → Começar nova semana**:
+@@ -131,7 +132,7 @@ O agente mexe no objeto `CONFIG` no topo do `index.html` (datas, metas, demandas
+ ### Como a atualização chega no celular
+ - **Automático (GitHub Pages):** abra o app com internet. Se aparecer **"Nova versão disponível → Atualizar agora"**, toque. Senão, é só fechar e abrir de novo.
+ - O app aplica o CONFIG novo **sem apagar** o histórico, as marcações, nem o que você editou pelo painel (metas que você apagou continuam apagadas).
+-- **Alternativa:** importe um backup em Editar → Backup → **Importar JSON**.
++- **Alternativa:** importe um backup em Ajustes → Backup → **Importar JSON**.
+ 
+ > ⚠️ O repositório é público. Se não quiser que as demandas do trabalho fiquem visíveis, coloque-as direto no app (card Trabalho), não no `CONFIG`.
+ 
+diff --git a/docs/redesign-ios.md b/docs/redesign-ios.md
+index ff9f41f..90cd891 100644
+--- a/docs/redesign-ios.md
++++ b/docs/redesign-ios.md
+@@ -39,7 +39,7 @@ e revisão "rubber duck" por 3 agentes de modelos diferentes (GPT, MAI e Claude
+ 
+ ### R1. Fundação e navegação
+ - 4 abas: **Hoje**, **Semana**, **Progresso** (gráficos + histórico) e **Ajustes**.
+-- Tema sai do cabeçalho; fica em Ajustes. No cabeçalho entra o botão **+** (adição rápida, usado no R2).
++- Tema sai do cabeçalho; fica em **Ajustes → Aparência** (controle segmentado). O botão **+** do cabeçalho entra no R2, junto com a adição rápida.
+ - Ícones da tab bar com estado ativo preenchido; tab bar e barra de título com blur.
+ - Troca de aba guarda e restaura a posição de rolagem de cada aba.
+ - **DoD**
+diff --git a/index.html b/index.html
+index d0b0fac..9e4203c 100644
+--- a/index.html
++++ b/index.html
+@@ -30,7 +30,7 @@ const CONFIG = {
+   weekStart: '2026-10-26', // segunda-feira da semana atual
+ 
+   // Lista curta do que mudou nesta versão (aparece uma vez no app)
+-  changelog: ['🎯 Contagem regressiva da prova AWS na tela Hoje. Ajuste a data em Editar → Preferências quando marcar o exame.'],
++  changelog: ['🎯 Contagem regressiva da prova AWS na tela Hoje. Ajuste a data em Ajustes → Preferências quando marcar o exame.'],
+ 
+   settings: {
+     workStartTime: '08:00',     // horário de chegada no trabalho
+@@ -106,7 +106,7 @@ const CONFIG = {
+     { id: 'h-estudo',     icon: '📚', label: 'Estudar pelo menos 3 h',  type: 'study', when: 'study',    enabled: true },
+     { id: 'h-acordar',    icon: '⏰', label: 'Acordar cedo',            type: 'wake',  when: 'all',      enabled: true },
+     { id: 'h-comida',     icon: '🥗', label: 'Comer saudável',          type: 'check', when: 'all',      enabled: true },
+-    // Extras sugeridos (ative/desative em Editar → Hábitos)
++    // Extras sugeridos (ative/desative em Ajustes → Hábitos)
+     { id: 'h-planejar',   icon: '📝', label: 'Planejar o dia (5 min)',          type: 'check', when: 'all', enabled: true, extra: true },
+     { id: 'h-leitura',    icon: '📖', label: 'Ler 20 minutos',                  type: 'check', when: 'all', enabled: true, extra: true },
+     { id: 'h-sem-celular',icon: '📵', label: 'Sem celular 1 h antes de dormir', type: 'check', when: 'all', enabled: true, extra: true }
+@@ -369,6 +369,26 @@ table.cmp tr:last-child td { border-bottom: 0; }
+ table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
+ .up { color: var(--ok-text); font-weight: 700; } .down { color: var(--danger-text); font-weight: 700; }
+ 
++/* ---------- controle segmentado (estilo iOS) ---------- */
++.seg {
++  position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 2px; margin: 0 0 18px;
++  border-radius: 10px; background: var(--fill); isolation: isolate;
++}
++.seg::before {
++  content: ""; position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n));
++  border-radius: 8px; background: var(--card); box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .04);
++  transform: translateX(calc(var(--i) * 100%)); transition: transform .32s cubic-bezier(.3, .8, .3, 1);
++}
++[data-theme="dark"] .seg::before { background: #636366; }
++.seg button {
++  min-height: 34px; border: 0; background: none; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--text);
++  transition: opacity .15s;
++}
++.seg button[aria-pressed="true"] { font-weight: 600; }
++.seg button:active { opacity: .55; }
++.group { background: var(--card); border-radius: var(--radius); padding: 12px; margin: 0 0 22px; }
++.group > .seg { margin: 0; }
++
+ /* ---------- avisos ---------- */
+ .banner {
+   border-radius: var(--radius); padding: 14px 16px; margin: 0 0 16px; color: var(--text);
+@@ -526,8 +546,8 @@ main.anim > :nth-child(6) { animation-delay: .25s; } main.anim > :nth-child(n+7)
+ /* troca de dia: desliza pro lado certo */
+ @keyframes slideL { from { opacity: 0; transform: translateX(28px); } }
+ @keyframes slideR { from { opacity: 0; transform: translateX(-28px); } }
+-main.slide-l > :not(.chips) { animation: slideL .42s cubic-bezier(.2, .8, .2, 1) both; }
+-main.slide-r > :not(.chips) { animation: slideR .42s cubic-bezier(.2, .8, .2, 1) both; }
++main.slide-l > :not(.chips, .seg) { animation: slideL .42s cubic-bezier(.2, .8, .2, 1) both; }
++main.slide-r > :not(.chips, .seg) { animation: slideR .42s cubic-bezier(.2, .8, .2, 1) both; }
+ main.slide-l > :nth-child(3), main.slide-r > :nth-child(3) { animation-delay: .04s; }
+ main.slide-l > :nth-child(n+4), main.slide-r > :nth-child(n+4) { animation-delay: .08s; }
+ /* gráficos crescem ao abrir */
+@@ -558,7 +578,6 @@ dialog.closing::backdrop { animation: fadeOut .23s ease forwards; }
+     <div class="eyebrow" id="weekRange"></div>
+     <h1 id="pageTitle">Painel Semanal</h1>
+   </div>
+-  <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema"></button>
+ </header>
+ 
+ <main id="app" aria-live="off"></main>
+@@ -566,9 +585,8 @@ dialog.closing::backdrop { animation: fadeOut .23s ease forwards; }
+ <nav class="tabs blur" aria-label="Navegação principal">
+   <button type="button" data-tab="dia"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Hoje</button>
+   <button type="button" data-tab="semana"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.2" y="4.5" width="17.6" height="16" rx="3.5"/><path d="M3.2 9.5h17.6M8 2.8v3.4M16 2.8v3.4"/><circle cx="8" cy="13.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="13.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="13.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="8" cy="17.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor" stroke="none"/></svg>Semana</button>
+-  <button type="button" data-tab="graficos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="12" width="4.2" height="9" rx="1.6"/><rect x="9.9" y="7" width="4.2" height="14" rx="1.6"/><rect x="16.8" y="3" width="4.2" height="18" rx="1.6"/></svg>Gráficos</button>
+-  <button type="button" data-tab="historico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/><path d="M3.4 3.6v4.2h4.2"/><path d="M12 7.6V12l3 2"/></svg>Histórico</button>
+-  <button type="button" data-tab="editar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6.5h9M18 6.5h2M4 12h3M12 12h8M4 17.5h11"/><circle cx="15.5" cy="6.5" r="2.4"/><circle cx="9.5" cy="12" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/></svg>Editar</button>
++  <button type="button" data-tab="progresso"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="12" width="4.2" height="9" rx="1.6"/><rect x="9.9" y="7" width="4.2" height="14" rx="1.6"/><rect x="16.8" y="3" width="4.2" height="18" rx="1.6"/></svg>Progresso</button>
++  <button type="button" data-tab="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6.5h9M18 6.5h2M4 12h3M12 12h8M4 17.5h11"/><circle cx="15.5" cy="6.5" r="2.4"/><circle cx="9.5" cy="12" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/></svg>Ajustes</button>
+ </nav>
+ 
+ <div id="toast" role="status" aria-live="polite"></div>
+@@ -615,7 +633,7 @@ const num = n => Number(n || 0).toLocaleString('pt-BR', { maximumFractionDigits:
+ 
+ /* ============================== Estado ============================== */
+ let state = null;
+-const ui = { tab: 'dia', day: null, editing: {}, open: new Set(['ed-metas']), pop: null, swWaiting: null };
++const ui = { tab: 'dia', day: null, editing: {}, open: new Set(['ed-metas']), pop: null, swWaiting: null, prog: 'graficos', scroll: {} };
+ 
+ function buildWeek(start) {
+   const days = {};
+@@ -1182,7 +1200,7 @@ function cardHealth(d, wd, day) {
+   const key = 'health:' + d, editing = ui.editing[key];
+   let h = `<section class="card area-saude">${areaH(d, 'saude', 'Saúde', editToggle(key, 'treinos do dia'))}<div class="stack">`;
+   if (editing) {
+-    h += `<p class="muted small">Mudanças aqui valem só para ${WD_LONG[wd].toLowerCase()} ${fmtBR(d)}. Para mudar o padrão, use a aba Editar.</p>`;
++    h += `<p class="muted small">Mudanças aqui valem só para ${WD_LONG[wd].toLowerCase()} ${fmtBR(d)}. Para mudar o padrão, use a aba Ajustes.</p>`;
+     h += listEditor('override:' + d, fixedFor(d));
+     if (day.fixedOverride) h += `<button type="button" class="btn sm" data-act="reset-override" data-date="${d}">Voltar ao treino padrão</button>`;
+   } else if (isRest(wd)) {
+@@ -1227,7 +1245,7 @@ function cardStudy(d, wd, day) {
+ function cardHabits(d, wd, day, sMap) {
+   let h = `<section class="card area-habitos">${areaH(d, 'habitos', 'Hábitos')}<div class="stack">`;
+   const enabled = state.habits.filter(x => x.enabled), na = [];
+-  if (!enabled.length) h += `<p class="muted small">Nenhum hábito ativo. Ative em Editar → Hábitos.</p>`;
++  if (!enabled.length) h += `<p class="muted small">Nenhum hábito ativo. Ative em Ajustes → Hábitos.</p>`;
+   enabled.forEach(hb => {
+     const applies = habitApplies(hb, wd), st = streakBadge(streak(hb.id, sMap));
+     const label = `${hb.icon ? esc(hb.icon) + ' ' : ''}${esc(hb.label)}`;
+@@ -1477,6 +1495,7 @@ function sec(id, icon, title, inner) {
+ function renderEdit() {
+   const s = state.settings;
+   let h = `<p class="muted small">Tudo o que você muda aqui é salvo na hora, só neste aparelho. Faça backups de vez em quando.</p>`;
++  h += `<h3 class="sec-h">Aparência</h3><div class="group">${segmented('set-theme', s.theme, THEME_OPTS, 'Tema')}</div>`;
+   h += sec('ed-pref', '⚙️', 'Preferências', `
+     <label class="field">Horário de chegada no trabalho<input type="time" data-setting="workStartTime" value="${esc(s.workStartTime)}"></label>
+     <label class="field">Horário-alvo para acordar<input type="time" data-setting="wakeTarget" value="${esc(s.wakeTarget)}"></label>
+@@ -1488,8 +1507,7 @@ function renderEdit() {
+     <label class="field">Minutos de jogo num dia 100%<input type="number" min="0" max="600" step="15" inputmode="numeric" data-setting="game:dailyMax" value="${esc(gameCfg().dailyMax ?? 90)}"></label>
+     <label class="field">% mínimo do dia para liberar jogo<input type="number" min="0" max="100" step="5" inputmode="numeric" data-setting="game:minPct" value="${Math.round((Number(gameCfg().minPct) || 0) * 100)}"></label>
+     <label class="field">🎯 Nome da prova/meta<input type="text" data-setting="examLabel" value="${esc(s.examLabel || '')}" placeholder="Ex.: AWS Cloud Practitioner (CLF-C02)"></label>
+-    <label class="field">Data da prova (deixe vazio para esconder)<input type="date" data-setting="examDate" value="${esc(s.examDate || '')}"></label>
+-    <label class="field">Tema<select data-setting="theme">${[['auto', 'Automático (do sistema)'], ['light', 'Claro'], ['dark', 'Escuro']].map(([v, l]) => `<option value="${v}" ${s.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`);
++    <label class="field">Data da prova (deixe vazio para esconder)<input type="date" data-setting="examDate" value="${esc(s.examDate || '')}"></label>`);
+   h += sec('ed-metas', '🎯', 'Metas semanais', `<p class="muted small">Metas com progresso automático (horas, dias) continuam calculando sozinhas, mas você pode marcar/desmarcar com um toque.</p>${listEditor('goals', state.goals, { area: true, placeholder: 'Nova meta' })}`);
+   h += sec('ed-fixas', '🏋️', 'Atividades fixas (padrão semanal)', WD_LONG.map((n, wd) => `<div class="sub-h">${n}${isRest(wd) ? ' · descanso total' : ''}</div>${listEditor('fixed:' + wd, state.fixed[wd], { icons: true, placeholder: 'Nova atividade' })}`).join(''));
+   h += sec('ed-demandas', '💼', 'Demandas por dia', weekDates().map(d => `<div class="sub-h">${WD_LONG[weekdayIdx(d)]} ${fmtBR(d)}</div>${listEditor('demands:' + d, state.week.days[d].demands, { placeholder: 'Nova demanda' })}`).join(''));
+@@ -1510,13 +1528,17 @@ function renderEdit() {
+ /* ============================== Render ============================== */
+ const app = document.getElementById('app');
+ 
+-const TAB_TITLE = { semana: 'Semana', graficos: 'Gráficos', historico: 'Histórico', editar: 'Editar' };
+-const svgI = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+-const THEME_UI = {
+-  auto: { name: 'automático', svg: svgI('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>') },
+-  light: { name: 'claro', svg: svgI('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>') },
+-  dark: { name: 'escuro', svg: svgI('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>') }
+-};
++const TAB_TITLE = { semana: 'Semana', progresso: 'Progresso', ajustes: 'Ajustes' };
++const THEME_OPTS = [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']];
++// Controle segmentado estilo iOS (um botão por opção, o ativo com aria-pressed).
++function segmented(act, value, opts, label) {
++  return `<div class="seg" role="group" data-seg="${act}" aria-label="${esc(label)}" style="--n:${opts.length};--i:${Math.max(0, opts.findIndex(o => o[0] === value))}">${opts.map(([v, l]) =>
++    `<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${v === value}">${l}</button>`).join('')}</div>`;
++}
++function renderProgress() {
++  return segmented('seg-prog', ui.prog, [['graficos', 'Gráficos'], ['historico', 'Histórico']], 'Ver')
++    + `<div class="seg-body">${ui.prog === 'historico' ? renderHistory() : renderCharts()}</div>`;
++}
+ 
+ // Vibração curta. No iPhone (sem navigator.vibrate) usa o truque do <input switch> do iOS 18+.
+ function haptic(strong) {
+@@ -1619,12 +1641,18 @@ function banners() {
+ function render() {
+   if (!state.week.days[ui.day]) ui.day = defaultDay();
+   const fk = document.activeElement?.dataset?.fk;
+-  const views = { dia: renderDay, semana: renderWeek, graficos: renderCharts, historico: renderHistory, editar: renderEdit };
++  const views = { dia: renderDay, semana: renderWeek, progresso: renderProgress, ajustes: renderEdit };
+   const fresh = ui.lastTab !== ui.tab, prev = fresh ? null : snapshot();
+   app.innerHTML = banners() + views[ui.tab]();
+   app.classList.remove('anim', 'slide-l', 'slide-r');
+   if (fresh || ui.slide) { void app.offsetWidth; app.classList.add(fresh ? 'anim' : 'slide-' + ui.slide); }
+   ui.lastTab = ui.tab; ui.slide = null;
++  // o indicador do controle segmentado desliza da opção antiga até a nova (o DOM foi recriado)
++  if (ui.segFrom) {
++    const s = app.querySelector(`.seg[data-seg="${CSS.escape(ui.segFrom.k)}"]`), to = s?.style.getPropertyValue('--i');
++    if (s && !RM.matches && to !== ui.segFrom.i) { s.style.setProperty('--i', ui.segFrom.i); void s.offsetWidth; s.style.setProperty('--i', to); }
++    ui.segFrom = null;
++  }
+   const title = ui.tab === 'dia' ? (ui.day === todayISO() ? 'Hoje' : WD_LONG[weekdayIdx(ui.day)]) : TAB_TITLE[ui.tab];
+   document.getElementById('pageTitle').textContent = title;
+   document.getElementById('navTitle').textContent = title;
+@@ -1632,9 +1660,6 @@ function render() {
+     if (b.dataset.tab === ui.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+   });
+   document.getElementById('weekRange').textContent = `Semana ${fmtBR(state.week.start)} – ${fmtBR(weekEnd())}`;
+-  const th = THEME_UI[state.settings.theme] || THEME_UI.auto, tb = document.getElementById('themeBtn');
+-  if (tb.dataset.t !== state.settings.theme) { tb.innerHTML = th.svg; tb.dataset.t = state.settings.theme; }
+-  tb.setAttribute('aria-label', `Tema: ${th.name}. Tocar para alternar`);
+   if (fk) document.querySelector(`[data-fk="${CSS.escape(fk)}"]`)?.focus({ preventScroll: true });
+   if (ui.pop) {
+     const el = document.querySelector(`[data-fk="${CSS.escape(ui.pop)}"]`);
+@@ -1705,6 +1730,8 @@ const actions = {
+     if (g) { state.week.goalsDone[g.id] = !g.done; commit(el.dataset.fk); }
+   },
+   'toggle-edit': el => { ui.editing[el.dataset.key] = !ui.editing[el.dataset.key]; render(); },
++  'seg-prog': el => { if (el.dataset.v === ui.prog) return; ui.slide = el.dataset.v === 'historico' ? 'l' : 'r'; ui.prog = el.dataset.v; render(); },
++  'set-theme': el => setTheme(el.dataset.v),
+   'reset-override': el => { state.week.days[el.dataset.date].fixedOverride = null; commit(); toast('Treino padrão restaurado'); },
+   'move': el => { const l = getList(el.dataset.key, true); if (l) { moveItem(l, el.dataset.id, Number(el.dataset.dir)); commit(); } },
+   'remove': el => {
+@@ -1746,6 +1773,8 @@ const actions = {
+ app.addEventListener('click', e => {
+   const el = e.target.closest('[data-act]');
+   if (!el || el.disabled) return;
++  const seg = el.closest('.seg');
++  if (seg) ui.segFrom = { k: seg.dataset.seg, i: seg.style.getPropertyValue('--i') };
+   actions[el.dataset.act]?.(el);
+ });
+ 
+@@ -1823,17 +1852,22 @@ app.addEventListener('toggle', e => {
+ document.querySelector('nav.tabs').addEventListener('click', e => {
+   const b = e.target.closest('button[data-tab]');
+   if (!b) return;
+-  if (b.dataset.tab === 'dia' && ui.tab === 'dia') ui.day = defaultDay();
+-  ui.tab = b.dataset.tab; render(); window.scrollTo(0, 0);
++  const to = b.dataset.tab;
++  if (to === ui.tab) {
++    // tocar de novo na aba ativa: volta ao topo (e, em Hoje, ao dia de hoje), como no iOS
++    if (to === 'dia') ui.day = defaultDay();
++    ui.scroll[to] = 0;
++  } else ui.scroll[ui.tab] = window.scrollY;
++  ui.tab = to; render(); window.scrollTo(0, ui.scroll[to] || 0);
+ });
+ 
+-document.getElementById('themeBtn').addEventListener('click', () => {
+-  const order = ['auto', 'light', 'dark'];
+-  state.settings.theme = order[(order.indexOf(state.settings.theme) + 1) % 3];
++function setTheme(v) {
++  if (!THEME_OPTS.some(o => o[0] === v) || v === state.settings.theme) return;
++  state.settings.theme = v;
+   const swap = () => { applyTheme(); commit(); };
+   // Crossfade suave entre claro/escuro (Safari 18+, Chrome); sem suporte, troca direto.
+   if (document.startViewTransition && !RM.matches) document.startViewTransition(swap); else swap();
+-});
++}
+ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+ 
+ /* ============================== Nova semana ============================== */
+diff --git a/tests/fixtures/config.js b/tests/fixtures/config.js
+index a6bcbed..d252a08 100644
+--- a/tests/fixtures/config.js
++++ b/tests/fixtures/config.js
+@@ -5,7 +5,7 @@ const CONFIG = {
+   weekStart: '2026-10-26', // segunda-feira da semana atual
+ 
+   // Lista curta do que mudou nesta versão (aparece uma vez no app)
+-  changelog: ['🎯 Contagem regressiva da prova AWS na tela Hoje. Ajuste a data em Editar → Preferências quando marcar o exame.'],
++  changelog: ['🎯 Contagem regressiva da prova AWS na tela Hoje. Ajuste a data em Ajustes → Preferências quando marcar o exame.'],
+ 
+   settings: {
+     workStartTime: '08:00',     // horário de chegada no trabalho
+@@ -81,7 +81,7 @@ const CONFIG = {
+     { id: 'h-estudo',     icon: '📚', label: 'Estudar pelo menos 3 h',  type: 'study', when: 'study',    enabled: true },
+     { id: 'h-acordar',    icon: '⏰', label: 'Acordar cedo',            type: 'wake',  when: 'all',      enabled: true },
+     { id: 'h-comida',     icon: '🥗', label: 'Comer saudável',          type: 'check', when: 'all',      enabled: true },
+-    // Extras sugeridos (ative/desative em Editar → Hábitos)
++    // Extras sugeridos (ative/desative em Ajustes → Hábitos)
+     { id: 'h-planejar',   icon: '📝', label: 'Planejar o dia (5 min)',          type: 'check', when: 'all', enabled: true, extra: true },
+     { id: 'h-leitura',    icon: '📖', label: 'Ler 20 minutos',                  type: 'check', when: 'all', enabled: true, extra: true },
+     { id: 'h-sem-celular',icon: '📵', label: 'Sem celular 1 h antes de dormir', type: 'check', when: 'all', enabled: true, extra: true }
+diff --git a/tests/helpers.js b/tests/helpers.js
+index 31f32f1..7b896ed 100644
+--- a/tests/helpers.js
++++ b/tests/helpers.js
+@@ -61,6 +61,12 @@ function loadApp({ date = '2026-10-28', storage = {}, realConfig = false } = {})
+       return el;
+     },
+     tab(name) { return app.click(`nav.tabs button[data-tab="${name}"]`); },
++    /** Abre uma tela: as abas e também 'graficos'/'historico' (segmento dentro de Progresso). */
++    view(name) {
++      if (name !== 'graficos' && name !== 'historico') return app.tab(name);
++      if (w.eval('ui.tab') !== 'progresso') app.tab('progresso');
++      return app.click(`#app .seg button[data-act="seg-prog"][data-v="${name}"]`);
++    },
+     saved: () => JSON.parse(w.localStorage.getItem(STORAGE_KEY)),
+     close: () => w.close()
+   };
+diff --git a/tests/logic.test.js b/tests/logic.test.js
+index f2e9f99..0abe31b 100644
+--- a/tests/logic.test.js
++++ b/tests/logic.test.js
+@@ -223,8 +223,8 @@ describe('nova semana', () => {
+ describe('render e interação', () => {
+   test('todas as abas renderizam sem erro', () => {
+     open();
+-    for (const tab of ['dia', 'semana', 'graficos', 'historico', 'editar']) {
+-      app.tab(tab);
++    for (const tab of ['dia', 'semana', 'graficos', 'historico', 'ajustes']) {
++      app.view(tab);
+       assert.ok(app.document.getElementById('app').children.length > 0, `aba ${tab} vazia`);
+     }
+     assert.deepEqual(app.errors, []);
+@@ -233,7 +233,7 @@ describe('render e interação', () => {
+   test('abas renderizam com histórico preenchido', () => {
+     open();
+     app.run(`startNewWeek({ demands: [], goals: [] }); startNewWeek({ demands: [], goals: [] }); render();`);
+-    for (const tab of ['graficos', 'historico']) app.tab(tab);
++    for (const tab of ['graficos', 'historico']) app.view(tab);
+     assert.equal(app.document.querySelectorAll('#app details.sec').length, 2);
+     assert.deepEqual(app.errors, []);
+   });
+@@ -266,7 +266,7 @@ describe('CONFIG real do index.html (fumaça)', () => {
+   test('abre na data de hoje e renderiza todas as abas sem erro', () => {
+     open({ date: null, realConfig: true });
+     assert.ok(app.run('CONFIG.configVersion') >= 1);
+-    for (const tab of ['dia', 'semana', 'graficos', 'historico', 'editar']) app.tab(tab);
++    for (const tab of ['dia', 'semana', 'graficos', 'historico', 'ajustes']) app.view(tab);
+     assert.ok(app.run('Object.keys(state.week.days).length') === 7);
+     assert.deepEqual(app.errors, []);
+   });
+diff --git a/tests/security.test.js b/tests/security.test.js
+index 98761e1..d84171b 100644
+--- a/tests/security.test.js
++++ b/tests/security.test.js
+@@ -8,7 +8,7 @@ afterEach(() => { app?.close(); app = null; });
+ 
+ const XSS = '<img src=x onerror="window.__pwned=1">';
+ const ATTR = 'x" onmouseover="window.__pwned=1" data-x="';
+-const TABS = ['dia', 'semana', 'graficos', 'historico', 'editar'];
++const TABS = ['dia', 'semana', 'graficos', 'historico', 'ajustes'];
+ 
+ /** Estado válido (do próprio app) com uma semana no histórico, para servir de base. */
+ function baseState() {
+@@ -26,7 +26,7 @@ function baseState() {
+ /** Passa por todas as abas (com os <details> abertos) e roda `check` em cada uma. */
+ function eachTab(check = () => {}) {
+   for (const tab of TABS) {
+-    app.tab(tab);
++    app.view(tab);
+     app.document.querySelectorAll('#app details').forEach(d => { d.open = true; });
+     check(tab);
+   }
+@@ -180,7 +180,7 @@ describe('sanitizeState', () => {
+   });
+ });
+ 
+-describe('importar backup (Editar → Backup)', () => {
++describe('importar backup (Ajustes → Backup)', () => {
+   test('backup malicioso é importado já limpo', async () => {
+     const s = baseState();
+     s.habits[0].icon = XSS;
+diff --git a/tests/ui.test.js b/tests/ui.test.js
+new file mode 100644
+index 0000000..9a6c0cf
+--- /dev/null
++++ b/tests/ui.test.js
+@@ -0,0 +1,61 @@
++// Testes do redesign iOS (navegação, Hoje, Ajustes e Progresso).
++const { test, describe, afterEach } = require('node:test');
++const assert = require('node:assert/strict');
++const { loadApp } = require('./helpers');
++
++let app;
++const open = opts => (app = loadApp(opts));
++afterEach(() => { app?.close(); app = null; });
++
++describe('navegação (R1)', () => {
++  test('tab bar tem 4 abas e não há botão de tema no cabeçalho', () => {
++    open();
++    const tabs = [...app.document.querySelectorAll('nav.tabs button[data-tab]')].map(b => b.dataset.tab);
++    assert.deepEqual(tabs, ['dia', 'semana', 'progresso', 'ajustes']);
++    assert.equal(app.document.getElementById('themeBtn'), null);
++    assert.equal(app.document.querySelector('header.top button'), null);
++  });
++
++  test('Progresso alterna entre Gráficos e Histórico pelo segmento', () => {
++    open();
++    app.tab('progresso');
++    assert.equal(app.document.getElementById('pageTitle').textContent, 'Progresso');
++    const pressed = () => app.document.querySelector('.seg [aria-pressed="true"]').dataset.v;
++    assert.equal(pressed(), 'graficos');
++    assert.ok(app.document.querySelector('#app svg.chart'));
++    app.view('historico');
++    assert.equal(pressed(), 'historico');
++    assert.match(app.document.getElementById('app').textContent, /Ainda não há semanas arquivadas/);
++    app.tab('dia'); app.tab('progresso');
++    assert.equal(pressed(), 'historico', 'lembra o último segmento');
++    assert.deepEqual(app.errors, []);
++  });
++
++  test('tema é escolhido em Ajustes, aplica na hora e fica salvo', () => {
++    open();
++    app.tab('ajustes');
++    app.click('#app .seg button[data-act="set-theme"][data-v="dark"]');
++    assert.equal(app.document.documentElement.dataset.theme, 'dark');
++    assert.equal(app.saved().settings.theme, 'dark');
++    assert.equal(app.document.querySelector('.seg[data-seg="set-theme"] [aria-pressed="true"]').dataset.v, 'dark');
++    app.click('#app .seg button[data-act="set-theme"][data-v="light"]');
++    assert.equal(app.document.documentElement.dataset.theme, 'light');
++    assert.equal(app.saved().settings.theme, 'light');
++  });
++
++  test('cada aba volta para a rolagem onde estava; tocar na aba ativa sobe ao topo', () => {
++    open();
++    const w = app.window, calls = [];
++    const scrollY = y => Object.defineProperty(w, 'scrollY', { value: y, configurable: true });
++    w.scrollTo = (x, y) => { calls.push(y); scrollY(y); };
++    scrollY(640); app.tab('semana');
++    scrollY(120); app.tab('dia');
++    assert.deepEqual(calls, [0, 640]);
++    app.tab('semana');
++    assert.equal(calls.at(-1), 120);
++    app.tab('semana');
++    assert.equal(calls.at(-1), 0);
++    app.tab('dia'); app.tab('semana');
++    assert.equal(calls.at(-1), 0, 'o topo também fica lembrado');
++  });
++});
+diff --git a/widget.js b/widget.js
+index 5a6d24f..ff0dd36 100644
+--- a/widget.js
++++ b/widget.js
+@@ -1,7 +1,7 @@
+ // Painel Semanal: widget para o app Scriptable (iPhone).
+ // Mostra a sequência de dias, o progresso de hoje e a semana.
+ // Tamanhos: pequeno, médio e tela bloqueada (circular, retangular e em linha).
+-// O painel preenche GIST, OWNER e APP quando você toca em "Copiar script" (Editar → Widget do iPhone).
++// O painel preenche GIST, OWNER e APP quando você toca em "Copiar script" (Ajustes → Widget do iPhone).
+ 
+ const GIST = '__GIST__';
+ const OWNER = '__OWNER__';
+@@ -222,7 +222,7 @@ function drawEmpty(S, fam) {
+   background(ctx, W, H);
+   emblem(ctx, P, P, 24, { doneToday: true });
+   text(ctx, 'Conecte o painel', P, P + 34, W - 2 * P, 22, Font.boldRoundedSystemFont(fam === 'medium' ? 17 : 15), col(COL.text));
+-  text(ctx, 'No painel: Editar →', P, P + 58, W - 2 * P, 16, Font.mediumRoundedSystemFont(12), col(COL.sub));
++  text(ctx, 'No painel: Ajustes →', P, P + 58, W - 2 * P, 16, Font.mediumRoundedSystemFont(12), col(COL.sub));
+   text(ctx, 'Widget do iPhone', P, P + 74, W - 2 * P, 16, Font.mediumRoundedSystemFont(12), col(COL.sub));
+   return ctx.getImage();
+ }

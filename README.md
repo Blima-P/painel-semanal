@@ -21,7 +21,7 @@ Meu painel de hábitos, metas e tarefas da semana. Feito pra usar no celular, fu
 - 🎮 **Tempo de jogo como recompensa**: você libera minutos de jogo conforme cumpre o dia — joga sem culpa
 - 🎯 **Contagem regressiva** da prova/meta (AWS CLF-C02) na tela Hoje
 - Barras de progresso, gráficos e sequência 🔥 de cada hábito
-- Botão **Nova semana**, com histórico e comparação entre semanas
+- Botão **Nova semana**, com histórico e comparação entre semanas (aba **Progresso → Histórico**)
 - Backup em JSON (exportar e importar)
 - Widget do iPhone com a sequência de dias (via Scriptable)
 - Modo claro e escuro
@@ -49,10 +49,10 @@ Meu painel de hábitos, metas e tarefas da semana. Feito pra usar no celular, fu
 Sim: todas as semanas ficam guardadas **até você apagar**, sem limite. O app ainda pede ao iOS armazenamento persistente. Só cuidado com três coisas:
 - **Use sempre pelo ícone da tela inicial.** No iPhone, o app instalado e a aba do Safari guardam dados **separados**.
 - **Apagar o ícone** do app ou **limpar os dados do Safari** (Ajustes → Safari → Limpar Histórico e Dados) apaga tudo.
-- Exporte um backup de vez em quando em Editar → Backup → **Exportar JSON**. No iPhone, abre a folha de compartilhar: escolha **Salvar em Arquivos** (ou iCloud Drive / WhatsApp). Para restaurar, use **Importar JSON** → **Escolher Arquivo**. O app avisa quando passar 1 mês sem backup.
+- Exporte um backup de vez em quando em Ajustes → Backup → **Exportar JSON**. No iPhone, abre a folha de compartilhar: escolha **Salvar em Arquivos** (ou iCloud Drive / WhatsApp). Para restaurar, use **Importar JSON** → **Escolher Arquivo**. O app avisa quando passar 1 mês sem backup.
 
 ### Visual
-Ele foi feito pra parecer app de iPhone: título grande, abas embaixo com efeito de vidro, anéis de progresso no estilo do app Fitness (🔵 Trabalho, 🔴 Saúde, 🟣 Estudos, 🟠 Hábitos), listas no estilo Lembretes e chaves de liga/desliga iguais às do iOS. Segue o modo claro/escuro do iPhone, ou você troca no botão do canto superior. No iOS 18+, marcar um item dá uma vibraçãozinha.
+Ele foi feito pra parecer app de iPhone: título grande, abas embaixo com efeito de vidro, anéis de progresso no estilo do app Fitness (🔵 Trabalho, 🔴 Saúde, 🟣 Estudos, 🟠 Hábitos), listas no estilo Lembretes e chaves de liga/desliga iguais às do iOS. Segue o modo claro/escuro do iPhone, ou você escolhe em **Ajustes → Aparência**. No iOS 18+, marcar um item dá uma vibraçãozinha.
 
 Ao marcar algo, a rodinha se completa e desenha o ✓, os % sobem animados e a troca de aba/dia é suave. Quando o dia fecha em 100%, cai confete 🎉. Na aba Semana, as metas ficam recolhidas em **Metas da semana**: toque para abrir. Se o iPhone estiver com "Reduzir movimento" ligado, as animações são desligadas.
 
@@ -65,20 +65,20 @@ Em vez de jogar e se cobrar depois, o painel transforma o jogo em **prêmio por 
 - Use o contador **+/−** pra registrar quanto já jogou e ver quanto ainda "cabe" sem culpa.
 - O tempo de jogo **não entra** nas rodinhas de progresso: ele é consequência do seu dia, não mais uma tarefa.
 
-Ajuste em **Editar → Preferências**: ligar/desligar, minutos liberados num dia 100% (padrão 90) e o % mínimo pra liberar (padrão 50%).
+Ajuste em **Ajustes → Preferências**: ligar/desligar, minutos liberados num dia 100% (padrão 90) e o % mínimo pra liberar (padrão 50%).
 
 ### 🎯 Contagem regressiva da prova
 
 Na tela **Hoje** aparece quantos dias faltam para a sua prova/meta (começa apontando para a **AWS Cloud Practitioner — CLF-C02**). O recado muda conforme a data chega perto: mais de um mês ("dá tempo, comece hoje"), reta final ("foco em simulados"), véspera ("durma bem") e no dia ("manda ver 🍀").
 
-Em **Editar → Preferências** você muda o **nome** e a **data** da prova. Assim que marcar o exame, é só colocar a data certa; deixe a data **vazia** para esconder o contador.
+Em **Ajustes → Preferências** você muda o **nome** e a **data** da prova. Assim que marcar o exame, é só colocar a data certa; deixe a data **vazia** para esconder o contador.
 
 ### 📲 Widget do iPhone (sequência de dias)
 
 App da web não pode ter widget próprio no iPhone, então o widget roda no **Scriptable** (app gratuito que faz widgets por script). Ele mostra a sequência de dias seguidos, o % de hoje, os 4 anéis por área e a semana. Ele fica laranja quando a sequência está em risco e azul quando o dia está garantido.
 
 1. Instale o **Scriptable** na App Store.
-2. No painel: Editar → **Widget do iPhone** → toque em **Crie uma chave no GitHub**. Deixe marcado só **gist**, escolha a validade (pode ser *No expiration*), toque em **Generate token** e copie a chave (`ghp_…`).
+2. No painel: Ajustes → **Widget do iPhone** → toque em **Crie uma chave no GitHub**. Deixe marcado só **gist**, escolha a validade (pode ser *No expiration*), toque em **Generate token** e copie a chave (`ghp_…`).
 3. Cole a chave no painel e toque em **Conectar**.
 4. Toque em **Copiar script**. Abra o Scriptable, toque em **+**, cole, renomeie o script para **Painel** e toque em **OK**.
 5. Na tela de início: segure num espaço vazio → **Editar** → **Adicionar widget** → **Scriptable** → pequeno ou médio. Toque no widget e, em **Script**, escolha **Painel**.
@@ -87,7 +87,7 @@ Também funciona na tela bloqueada (circular, retangular e em linha). **Tocar no
 
 - **Sequência** = dias seguidos com pelo menos **80%** feito. O % muda em `CONFIG.settings.streakMinPct`. No domingo só contam os hábitos (sem treino nem estudo), e o dia de hoje ainda em aberto não quebra a sequência.
 - O painel envia só números (% e sequência) para um **Gist secreto** no seu GitHub, na hora em que você marca algo.
-- **Atualização automática (vem ligada):** depois de cada marcação, o Scriptable abre por um instante com os dados novos e volta sozinho pro painel, e o widget já mostra o novo valor. Funciona até sem internet; o script precisa se chamar **Painel**. Dá pra desligar em Editar → Widget do iPhone → **Atualizar o widget a cada marcação**. Desligado, quem decide quando o widget redesenha é o iOS (normalmente a cada 5–15 min), e aparece o botão **↻ Atualizar widget** na tela Hoje.
+- **Atualização automática (vem ligada):** depois de cada marcação, o Scriptable abre por um instante com os dados novos e volta sozinho pro painel, e o widget já mostra o novo valor. Funciona até sem internet; o script precisa se chamar **Painel**. Dá pra desligar em Ajustes → Widget do iPhone → **Atualizar o widget a cada marcação**. Desligado, quem decide quando o widget redesenha é o iOS (normalmente a cada 5–15 min), e aparece o botão **↻ Atualizar widget** na tela Hoje.
 - **A chave do GitHub:** é grátis. Dura o prazo que você escolheu ao criar (*No expiration* = até você apagar), mas o GitHub apaga sozinho chaves que ficam 1 ano sem uso. Com a permissão **gist**, ela só mexe nos seus Gists, nada dos repositórios. Se vencer, o painel mostra "chave expirada": crie outra e toque em Conectar de novo. Para cancelar: github.com/settings/tokens → Delete.
 - A chave fica **só no celular**: não vai no backup nem no código. Para parar, use **Desconectar**.
 
@@ -95,20 +95,21 @@ Também funciona na tela bloqueada (circular, retangular e em linha). **Tocar no
 
 ## ✏️ Como editar (sem mexer em código)
 
-Tudo pelo próprio app, na aba **Editar**:
+Tudo pelo próprio app, na aba **Ajustes**:
 
 | O quê | Onde |
 |---|---|
-| Horário do trabalho, horário de acordar, meta de água, horas de estudo, tema | Editar → **Preferências** |
-| Recompensa de jogo (ligar/desligar, minutos liberados, % mínimo) | Editar → **Preferências** |
-| Nome e data da prova/meta (contagem regressiva) | Editar → **Preferências** |
-| Metas da semana (adicionar, editar, remover, ↑↓ reordenar) | Editar → **Metas semanais** |
-| Treino padrão de cada dia | Editar → **Atividades fixas** |
-| Demandas de cada dia | Editar → **Demandas por dia** ou direto no card **Trabalho** da aba Hoje |
-| Compromissos, provas e prazos | Editar → **Compromissos** |
-| Ligar/desligar os hábitos extras, criar hábito novo | Editar → **Hábitos** (chave liga/desliga) |
+| Horário do trabalho, horário de acordar, meta de água, horas de estudo | Ajustes → **Preferências** |
+| Tema (automático, claro, escuro) | Ajustes → **Aparência** |
+| Recompensa de jogo (ligar/desligar, minutos liberados, % mínimo) | Ajustes → **Preferências** |
+| Nome e data da prova/meta (contagem regressiva) | Ajustes → **Preferências** |
+| Metas da semana (adicionar, editar, remover, ↑↓ reordenar) | Ajustes → **Metas semanais** |
+| Treino padrão de cada dia | Ajustes → **Atividades fixas** |
+| Demandas de cada dia | Ajustes → **Demandas por dia** ou direto no card **Trabalho** da aba Hoje |
+| Compromissos, provas e prazos | Ajustes → **Compromissos** |
+| Ligar/desligar os hábitos extras, criar hábito novo | Ajustes → **Hábitos** (chave liga/desliga) |
 | Treino diferente só num dia | Aba Hoje → card **Saúde** → Editar |
-| Backup | Editar → **Backup (JSON)** |
+| Backup | Ajustes → **Backup (JSON)** |
 
 ### Nova semana
 No domingo à noite ou na segunda, vá em **Semana → Começar nova semana**:
@@ -131,7 +132,7 @@ O agente mexe no objeto `CONFIG` no topo do `index.html` (datas, metas, demandas
 ### Como a atualização chega no celular
 - **Automático (GitHub Pages):** abra o app com internet. Se aparecer **"Nova versão disponível → Atualizar agora"**, toque. Senão, é só fechar e abrir de novo.
 - O app aplica o CONFIG novo **sem apagar** o histórico, as marcações, nem o que você editou pelo painel (metas que você apagou continuam apagadas).
-- **Alternativa:** importe um backup em Editar → Backup → **Importar JSON**.
+- **Alternativa:** importe um backup em Ajustes → Backup → **Importar JSON**.
 
 > ⚠️ O repositório é público. Se não quiser que as demandas do trabalho fiquem visíveis, coloque-as direto no app (card Trabalho), não no `CONFIG`.
 

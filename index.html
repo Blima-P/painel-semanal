@@ -30,7 +30,7 @@ const CONFIG = {
   weekStart: '2026-10-26', // segunda-feira da semana atual
 
   // Lista curta do que mudou nesta versão (aparece uma vez no app)
-  changelog: ['🎯 Contagem regressiva da prova AWS na tela Hoje. Ajuste a data em Editar → Preferências quando marcar o exame.'],
+  changelog: ['🎯 Contagem regressiva da prova AWS na tela Hoje. Ajuste a data em Ajustes → Preferências quando marcar o exame.'],
 
   settings: {
     workStartTime: '08:00',     // horário de chegada no trabalho
@@ -106,7 +106,7 @@ const CONFIG = {
     { id: 'h-estudo',     icon: '📚', label: 'Estudar pelo menos 3 h',  type: 'study', when: 'study',    enabled: true },
     { id: 'h-acordar',    icon: '⏰', label: 'Acordar cedo',            type: 'wake',  when: 'all',      enabled: true },
     { id: 'h-comida',     icon: '🥗', label: 'Comer saudável',          type: 'check', when: 'all',      enabled: true },
-    // Extras sugeridos (ative/desative em Editar → Hábitos)
+    // Extras sugeridos (ative/desative em Ajustes → Hábitos)
     { id: 'h-planejar',   icon: '📝', label: 'Planejar o dia (5 min)',          type: 'check', when: 'all', enabled: true, extra: true },
     { id: 'h-leitura',    icon: '📖', label: 'Ler 20 minutos',                  type: 'check', when: 'all', enabled: true, extra: true },
     { id: 'h-sem-celular',icon: '📵', label: 'Sem celular 1 h antes de dormir', type: 'check', when: 'all', enabled: true, extra: true }
@@ -369,6 +369,26 @@ table.cmp tr:last-child td { border-bottom: 0; }
 table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
 .up { color: var(--ok-text); font-weight: 700; } .down { color: var(--danger-text); font-weight: 700; }
 
+/* ---------- controle segmentado (estilo iOS) ---------- */
+.seg {
+  position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 2px; margin: 0 0 18px;
+  border-radius: 10px; background: var(--fill); isolation: isolate;
+}
+.seg::before {
+  content: ""; position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n));
+  border-radius: 8px; background: var(--card); box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .04);
+  transform: translateX(calc(var(--i) * 100%)); transition: transform .32s cubic-bezier(.3, .8, .3, 1);
+}
+[data-theme="dark"] .seg::before { background: #636366; }
+.seg button {
+  min-height: 34px; border: 0; background: none; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--text);
+  transition: opacity .15s;
+}
+.seg button[aria-pressed="true"] { font-weight: 600; }
+.seg button:active { opacity: .55; }
+.group { background: var(--card); border-radius: var(--radius); padding: 12px; margin: 0 0 22px; }
+.group > .seg { margin: 0; }
+
 /* ---------- avisos ---------- */
 .banner {
   border-radius: var(--radius); padding: 14px 16px; margin: 0 0 16px; color: var(--text);
@@ -526,8 +546,8 @@ main.anim > :nth-child(6) { animation-delay: .25s; } main.anim > :nth-child(n+7)
 /* troca de dia: desliza pro lado certo */
 @keyframes slideL { from { opacity: 0; transform: translateX(28px); } }
 @keyframes slideR { from { opacity: 0; transform: translateX(-28px); } }
-main.slide-l > :not(.chips) { animation: slideL .42s cubic-bezier(.2, .8, .2, 1) both; }
-main.slide-r > :not(.chips) { animation: slideR .42s cubic-bezier(.2, .8, .2, 1) both; }
+main.slide-l > :not(.chips, .seg) { animation: slideL .42s cubic-bezier(.2, .8, .2, 1) both; }
+main.slide-r > :not(.chips, .seg) { animation: slideR .42s cubic-bezier(.2, .8, .2, 1) both; }
 main.slide-l > :nth-child(3), main.slide-r > :nth-child(3) { animation-delay: .04s; }
 main.slide-l > :nth-child(n+4), main.slide-r > :nth-child(n+4) { animation-delay: .08s; }
 /* gráficos crescem ao abrir */
@@ -558,7 +578,6 @@ dialog.closing::backdrop { animation: fadeOut .23s ease forwards; }
     <div class="eyebrow" id="weekRange"></div>
     <h1 id="pageTitle">Painel Semanal</h1>
   </div>
-  <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema"></button>
 </header>
 
 <main id="app" aria-live="off"></main>
@@ -566,9 +585,8 @@ dialog.closing::backdrop { animation: fadeOut .23s ease forwards; }
 <nav class="tabs blur" aria-label="Navegação principal">
   <button type="button" data-tab="dia"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Hoje</button>
   <button type="button" data-tab="semana"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.2" y="4.5" width="17.6" height="16" rx="3.5"/><path d="M3.2 9.5h17.6M8 2.8v3.4M16 2.8v3.4"/><circle cx="8" cy="13.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="13.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="13.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="8" cy="17.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor" stroke="none"/></svg>Semana</button>
-  <button type="button" data-tab="graficos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="12" width="4.2" height="9" rx="1.6"/><rect x="9.9" y="7" width="4.2" height="14" rx="1.6"/><rect x="16.8" y="3" width="4.2" height="18" rx="1.6"/></svg>Gráficos</button>
-  <button type="button" data-tab="historico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/><path d="M3.4 3.6v4.2h4.2"/><path d="M12 7.6V12l3 2"/></svg>Histórico</button>
-  <button type="button" data-tab="editar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6.5h9M18 6.5h2M4 12h3M12 12h8M4 17.5h11"/><circle cx="15.5" cy="6.5" r="2.4"/><circle cx="9.5" cy="12" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/></svg>Editar</button>
+  <button type="button" data-tab="progresso"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3" y="12" width="4.2" height="9" rx="1.6"/><rect x="9.9" y="7" width="4.2" height="14" rx="1.6"/><rect x="16.8" y="3" width="4.2" height="18" rx="1.6"/></svg>Progresso</button>
+  <button type="button" data-tab="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6.5h9M18 6.5h2M4 12h3M12 12h8M4 17.5h11"/><circle cx="15.5" cy="6.5" r="2.4"/><circle cx="9.5" cy="12" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/></svg>Ajustes</button>
 </nav>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -615,7 +633,7 @@ const num = n => Number(n || 0).toLocaleString('pt-BR', { maximumFractionDigits:
 
 /* ============================== Estado ============================== */
 let state = null;
-const ui = { tab: 'dia', day: null, editing: {}, open: new Set(['ed-metas']), pop: null, swWaiting: null };
+const ui = { tab: 'dia', day: null, editing: {}, open: new Set(['ed-metas']), pop: null, swWaiting: null, prog: 'graficos', scroll: {} };
 
 function buildWeek(start) {
   const days = {};
@@ -1182,7 +1200,7 @@ function cardHealth(d, wd, day) {
   const key = 'health:' + d, editing = ui.editing[key];
   let h = `<section class="card area-saude">${areaH(d, 'saude', 'Saúde', editToggle(key, 'treinos do dia'))}<div class="stack">`;
   if (editing) {
-    h += `<p class="muted small">Mudanças aqui valem só para ${WD_LONG[wd].toLowerCase()} ${fmtBR(d)}. Para mudar o padrão, use a aba Editar.</p>`;
+    h += `<p class="muted small">Mudanças aqui valem só para ${WD_LONG[wd].toLowerCase()} ${fmtBR(d)}. Para mudar o padrão, use a aba Ajustes.</p>`;
     h += listEditor('override:' + d, fixedFor(d));
     if (day.fixedOverride) h += `<button type="button" class="btn sm" data-act="reset-override" data-date="${d}">Voltar ao treino padrão</button>`;
   } else if (isRest(wd)) {
@@ -1227,7 +1245,7 @@ function cardStudy(d, wd, day) {
 function cardHabits(d, wd, day, sMap) {
   let h = `<section class="card area-habitos">${areaH(d, 'habitos', 'Hábitos')}<div class="stack">`;
   const enabled = state.habits.filter(x => x.enabled), na = [];
-  if (!enabled.length) h += `<p class="muted small">Nenhum hábito ativo. Ative em Editar → Hábitos.</p>`;
+  if (!enabled.length) h += `<p class="muted small">Nenhum hábito ativo. Ative em Ajustes → Hábitos.</p>`;
   enabled.forEach(hb => {
     const applies = habitApplies(hb, wd), st = streakBadge(streak(hb.id, sMap));
     const label = `${hb.icon ? esc(hb.icon) + ' ' : ''}${esc(hb.label)}`;
@@ -1477,6 +1495,7 @@ function sec(id, icon, title, inner) {
 function renderEdit() {
   const s = state.settings;
   let h = `<p class="muted small">Tudo o que você muda aqui é salvo na hora, só neste aparelho. Faça backups de vez em quando.</p>`;
+  h += `<h3 class="sec-h">Aparência</h3><div class="group">${segmented('set-theme', s.theme, THEME_OPTS, 'Tema')}</div>`;
   h += sec('ed-pref', '⚙️', 'Preferências', `
     <label class="field">Horário de chegada no trabalho<input type="time" data-setting="workStartTime" value="${esc(s.workStartTime)}"></label>
     <label class="field">Horário-alvo para acordar<input type="time" data-setting="wakeTarget" value="${esc(s.wakeTarget)}"></label>
@@ -1488,8 +1507,7 @@ function renderEdit() {
     <label class="field">Minutos de jogo num dia 100%<input type="number" min="0" max="600" step="15" inputmode="numeric" data-setting="game:dailyMax" value="${esc(gameCfg().dailyMax ?? 90)}"></label>
     <label class="field">% mínimo do dia para liberar jogo<input type="number" min="0" max="100" step="5" inputmode="numeric" data-setting="game:minPct" value="${Math.round((Number(gameCfg().minPct) || 0) * 100)}"></label>
     <label class="field">🎯 Nome da prova/meta<input type="text" data-setting="examLabel" value="${esc(s.examLabel || '')}" placeholder="Ex.: AWS Cloud Practitioner (CLF-C02)"></label>
-    <label class="field">Data da prova (deixe vazio para esconder)<input type="date" data-setting="examDate" value="${esc(s.examDate || '')}"></label>
-    <label class="field">Tema<select data-setting="theme">${[['auto', 'Automático (do sistema)'], ['light', 'Claro'], ['dark', 'Escuro']].map(([v, l]) => `<option value="${v}" ${s.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`);
+    <label class="field">Data da prova (deixe vazio para esconder)<input type="date" data-setting="examDate" value="${esc(s.examDate || '')}"></label>`);
   h += sec('ed-metas', '🎯', 'Metas semanais', `<p class="muted small">Metas com progresso automático (horas, dias) continuam calculando sozinhas, mas você pode marcar/desmarcar com um toque.</p>${listEditor('goals', state.goals, { area: true, placeholder: 'Nova meta' })}`);
   h += sec('ed-fixas', '🏋️', 'Atividades fixas (padrão semanal)', WD_LONG.map((n, wd) => `<div class="sub-h">${n}${isRest(wd) ? ' · descanso total' : ''}</div>${listEditor('fixed:' + wd, state.fixed[wd], { icons: true, placeholder: 'Nova atividade' })}`).join(''));
   h += sec('ed-demandas', '💼', 'Demandas por dia', weekDates().map(d => `<div class="sub-h">${WD_LONG[weekdayIdx(d)]} ${fmtBR(d)}</div>${listEditor('demands:' + d, state.week.days[d].demands, { placeholder: 'Nova demanda' })}`).join(''));
@@ -1510,13 +1528,17 @@ function renderEdit() {
 /* ============================== Render ============================== */
 const app = document.getElementById('app');
 
-const TAB_TITLE = { semana: 'Semana', graficos: 'Gráficos', historico: 'Histórico', editar: 'Editar' };
-const svgI = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const THEME_UI = {
-  auto: { name: 'automático', svg: svgI('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>') },
-  light: { name: 'claro', svg: svgI('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>') },
-  dark: { name: 'escuro', svg: svgI('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>') }
-};
+const TAB_TITLE = { semana: 'Semana', progresso: 'Progresso', ajustes: 'Ajustes' };
+const THEME_OPTS = [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']];
+// Controle segmentado estilo iOS (um botão por opção, o ativo com aria-pressed).
+function segmented(act, value, opts, label) {
+  return `<div class="seg" role="group" data-seg="${act}" aria-label="${esc(label)}" style="--n:${opts.length};--i:${Math.max(0, opts.findIndex(o => o[0] === value))}">${opts.map(([v, l]) =>
+    `<button type="button" data-act="${act}" data-v="${v}" data-fk="seg-${act}-${v}" aria-pressed="${v === value}">${l}</button>`).join('')}</div>`;
+}
+function renderProgress() {
+  return segmented('seg-prog', ui.prog, [['graficos', 'Gráficos'], ['historico', 'Histórico']], 'Ver')
+    + `<div class="seg-body">${ui.prog === 'historico' ? renderHistory() : renderCharts()}</div>`;
+}
 
 // Vibração curta. No iPhone (sem navigator.vibrate) usa o truque do <input switch> do iOS 18+.
 function haptic(strong) {
@@ -1619,12 +1641,18 @@ function banners() {
 function render() {
   if (!state.week.days[ui.day]) ui.day = defaultDay();
   const fk = document.activeElement?.dataset?.fk;
-  const views = { dia: renderDay, semana: renderWeek, graficos: renderCharts, historico: renderHistory, editar: renderEdit };
+  const views = { dia: renderDay, semana: renderWeek, progresso: renderProgress, ajustes: renderEdit };
   const fresh = ui.lastTab !== ui.tab, prev = fresh ? null : snapshot();
   app.innerHTML = banners() + views[ui.tab]();
   app.classList.remove('anim', 'slide-l', 'slide-r');
   if (fresh || ui.slide) { void app.offsetWidth; app.classList.add(fresh ? 'anim' : 'slide-' + ui.slide); }
   ui.lastTab = ui.tab; ui.slide = null;
+  // o indicador do controle segmentado desliza da opção antiga até a nova (o DOM foi recriado)
+  if (ui.segFrom) {
+    const s = app.querySelector(`.seg[data-seg="${CSS.escape(ui.segFrom.k)}"]`), to = s?.style.getPropertyValue('--i');
+    if (s && !RM.matches && to !== ui.segFrom.i) { s.style.setProperty('--i', ui.segFrom.i); void s.offsetWidth; s.style.setProperty('--i', to); }
+    ui.segFrom = null;
+  }
   const title = ui.tab === 'dia' ? (ui.day === todayISO() ? 'Hoje' : WD_LONG[weekdayIdx(ui.day)]) : TAB_TITLE[ui.tab];
   document.getElementById('pageTitle').textContent = title;
   document.getElementById('navTitle').textContent = title;
@@ -1632,9 +1660,6 @@ function render() {
     if (b.dataset.tab === ui.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   document.getElementById('weekRange').textContent = `Semana ${fmtBR(state.week.start)} – ${fmtBR(weekEnd())}`;
-  const th = THEME_UI[state.settings.theme] || THEME_UI.auto, tb = document.getElementById('themeBtn');
-  if (tb.dataset.t !== state.settings.theme) { tb.innerHTML = th.svg; tb.dataset.t = state.settings.theme; }
-  tb.setAttribute('aria-label', `Tema: ${th.name}. Tocar para alternar`);
   if (fk) document.querySelector(`[data-fk="${CSS.escape(fk)}"]`)?.focus({ preventScroll: true });
   if (ui.pop) {
     const el = document.querySelector(`[data-fk="${CSS.escape(ui.pop)}"]`);
@@ -1683,7 +1708,7 @@ function moveItem(list, id, dir) {
 
 const actions = {
   'select-day': el => { if (el.dataset.date === ui.day) return; ui.slide = el.dataset.date > ui.day ? 'l' : 'r'; ui.day = el.dataset.date; render(); },
-  'open-day': el => { ui.day = el.dataset.date; ui.tab = 'dia'; render(); window.scrollTo(0, 0); },
+  'open-day': el => { ui.day = el.dataset.date; goTab('dia', true); },
   'toggle-ontime': el => { const d = state.week.days[ui.day]; d.onTime = !d.onTime; commit(el.dataset.fk); },
   'toggle-demand': el => { const x = state.week.days[el.dataset.date].demands.find(y => y.id === el.dataset.id); if (x) { x.done = !x.done; commit(el.dataset.fk); } },
   'toggle-fixed': el => { const fd = state.week.days[el.dataset.date].fixedDone; fd[el.dataset.id] = !fd[el.dataset.id]; commit(el.dataset.fk); },
@@ -1705,6 +1730,8 @@ const actions = {
     if (g) { state.week.goalsDone[g.id] = !g.done; commit(el.dataset.fk); }
   },
   'toggle-edit': el => { ui.editing[el.dataset.key] = !ui.editing[el.dataset.key]; render(); },
+  'seg-prog': el => { if (el.dataset.v === ui.prog) return; ui.slide = el.dataset.v === 'historico' ? 'l' : 'r'; ui.prog = el.dataset.v; render(); },
+  'set-theme': el => setTheme(el.dataset.v),
   'reset-override': el => { state.week.days[el.dataset.date].fixedOverride = null; commit(); toast('Treino padrão restaurado'); },
   'move': el => { const l = getList(el.dataset.key, true); if (l) { moveItem(l, el.dataset.id, Number(el.dataset.dir)); commit(); } },
   'remove': el => {
@@ -1746,6 +1773,8 @@ const actions = {
 app.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) return;
+  const seg = el.closest('.seg');
+  if (seg) ui.segFrom = { k: seg.dataset.seg, i: seg.style.getPropertyValue('--i') };
   actions[el.dataset.act]?.(el);
 });
 
@@ -1823,17 +1852,25 @@ app.addEventListener('toggle', e => {
 document.querySelector('nav.tabs').addEventListener('click', e => {
   const b = e.target.closest('button[data-tab]');
   if (!b) return;
-  if (b.dataset.tab === 'dia' && ui.tab === 'dia') ui.day = defaultDay();
-  ui.tab = b.dataset.tab; render(); window.scrollTo(0, 0);
+  const to = b.dataset.tab, again = to === ui.tab;
+  // tocar de novo na aba ativa: volta ao topo (e, em Hoje, ao dia de hoje), como no iOS
+  if (again && to === 'dia') ui.day = defaultDay();
+  goTab(to, again);
 });
+// Troca de aba guardando a rolagem da aba que sai e restaurando a da que entra (ou o topo, com `top`).
+function goTab(to, top) {
+  if (to !== ui.tab) ui.scroll[ui.tab] = window.scrollY;
+  if (top) ui.scroll[to] = 0;
+  ui.tab = to; render(); window.scrollTo(0, ui.scroll[to] || 0);
+}
 
-document.getElementById('themeBtn').addEventListener('click', () => {
-  const order = ['auto', 'light', 'dark'];
-  state.settings.theme = order[(order.indexOf(state.settings.theme) + 1) % 3];
+function setTheme(v) {
+  if (!THEME_OPTS.some(o => o[0] === v) || v === state.settings.theme) return;
+  state.settings.theme = v;
   const swap = () => { applyTheme(); commit(); };
   // Crossfade suave entre claro/escuro (Safari 18+, Chrome); sem suporte, troca direto.
   if (document.startViewTransition && !RM.matches) document.startViewTransition(swap); else swap();
-});
+}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
 /* ============================== Nova semana ============================== */
@@ -1869,7 +1906,7 @@ dlg.addEventListener('close', () => {
   const pend = dlgForm._pend || [], chosen = [...dlgForm.querySelectorAll('input[name=carry]:checked')].map(c => pend[Number(c.value)]);
   const from = `${fmtBR(state.week.start)}–${fmtBR(weekEnd())}`;
   startNewWeek({ demands: chosen.filter(p => p.kind === 'demand'), goals: chosen.filter(p => p.kind === 'goal') });
-  ui.tab = 'dia'; render(); window.scrollTo(0, 0);
+  goTab('dia', true);
   toast(`Semana ${from} arquivada. Boa semana! 💪`);
 });
 

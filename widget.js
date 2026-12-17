@@ -1,7 +1,7 @@
 // Painel Semanal: widget para o app Scriptable (iPhone).
 // Mostra a sequência de dias, o progresso de hoje e a semana.
 // Tamanhos: pequeno, médio e tela bloqueada (circular, retangular e em linha).
-// O painel preenche GIST, OWNER e APP quando você toca em "Copiar script" (Editar → Widget do iPhone).
+// O painel preenche GIST, OWNER e APP quando você toca em "Copiar script" (Ajustes → Widget do iPhone).
 
 const GIST = '__GIST__';
 const OWNER = '__OWNER__';
@@ -222,7 +222,7 @@ function drawEmpty(S, fam) {
   background(ctx, W, H);
   emblem(ctx, P, P, 24, { doneToday: true });
   text(ctx, 'Conecte o painel', P, P + 34, W - 2 * P, 22, Font.boldRoundedSystemFont(fam === 'medium' ? 17 : 15), col(COL.text));
-  text(ctx, 'No painel: Editar →', P, P + 58, W - 2 * P, 16, Font.mediumRoundedSystemFont(12), col(COL.sub));
+  text(ctx, 'No painel: Ajustes →', P, P + 58, W - 2 * P, 16, Font.mediumRoundedSystemFont(12), col(COL.sub));
   text(ctx, 'Widget do iPhone', P, P + 74, W - 2 * P, 16, Font.mediumRoundedSystemFont(12), col(COL.sub));
   return ctx.getImage();
 }

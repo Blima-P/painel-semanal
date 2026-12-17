@@ -8,7 +8,7 @@ afterEach(() => { app?.close(); app = null; });
 
 const XSS = '<img src=x onerror="window.__pwned=1">';
 const ATTR = 'x" onmouseover="window.__pwned=1" data-x="';
-const TABS = ['dia', 'semana', 'graficos', 'historico', 'editar'];
+const TABS = ['dia', 'semana', 'graficos', 'historico', 'ajustes'];
 
 /** Estado válido (do próprio app) com uma semana no histórico, para servir de base. */
 function baseState() {
@@ -26,7 +26,7 @@ function baseState() {
 /** Passa por todas as abas (com os <details> abertos) e roda `check` em cada uma. */
 function eachTab(check = () => {}) {
   for (const tab of TABS) {
-    app.tab(tab);
+    app.view(tab);
     app.document.querySelectorAll('#app details').forEach(d => { d.open = true; });
     check(tab);
   }
@@ -180,7 +180,7 @@ describe('sanitizeState', () => {
   });
 });
 
-describe('importar backup (Editar → Backup)', () => {
+describe('importar backup (Ajustes → Backup)', () => {
   test('backup malicioso é importado já limpo', async () => {
     const s = baseState();
     s.habits[0].icon = XSS;

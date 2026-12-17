@@ -223,8 +223,8 @@ describe('nova semana', () => {
 describe('render e interação', () => {
   test('todas as abas renderizam sem erro', () => {
     open();
-    for (const tab of ['dia', 'semana', 'graficos', 'historico', 'editar']) {
-      app.tab(tab);
+    for (const tab of ['dia', 'semana', 'graficos', 'historico', 'ajustes']) {
+      app.view(tab);
       assert.ok(app.document.getElementById('app').children.length > 0, `aba ${tab} vazia`);
     }
     assert.deepEqual(app.errors, []);
@@ -233,7 +233,7 @@ describe('render e interação', () => {
   test('abas renderizam com histórico preenchido', () => {
     open();
     app.run(`startNewWeek({ demands: [], goals: [] }); startNewWeek({ demands: [], goals: [] }); render();`);
-    for (const tab of ['graficos', 'historico']) app.tab(tab);
+    for (const tab of ['graficos', 'historico']) app.view(tab);
     assert.equal(app.document.querySelectorAll('#app details.sec').length, 2);
     assert.deepEqual(app.errors, []);
   });
@@ -266,7 +266,7 @@ describe('CONFIG real do index.html (fumaça)', () => {
   test('abre na data de hoje e renderiza todas as abas sem erro', () => {
     open({ date: null, realConfig: true });
     assert.ok(app.run('CONFIG.configVersion') >= 1);
-    for (const tab of ['dia', 'semana', 'graficos', 'historico', 'editar']) app.tab(tab);
+    for (const tab of ['dia', 'semana', 'graficos', 'historico', 'ajustes']) app.view(tab);
     assert.ok(app.run('Object.keys(state.week.days).length') === 7);
     assert.deepEqual(app.errors, []);
   });
