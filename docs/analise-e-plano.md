@@ -67,10 +67,10 @@ Cada milestone vira **um commit**. Antes de cada commit, as mudanças passam por
 - README atualizado (fluxo de publicação + testes).
 
 **DoD**
-- [ ] Testes do SW (com `fetch`/`caches` simulados) provam: 404 não entra no cache; offline cai no cache; `widget.js` vem da rede quando há rede.
-- [ ] Teste falha se alguém mudar um asset e esquecer de aumentar o `CACHE`.
-- [ ] README revisado.
-- [ ] Rubber duck sem achados críticos pendentes.
+- [x] Testes do SW (com `fetch`/`caches` simulados) provam: 404 não entra no cache; offline cai no cache; `widget.js` vem da rede quando há rede.
+- [x] Teste falha se alguém mudar um asset e esquecer de aumentar o `CACHE`.
+- [x] README revisado.
+- [x] Rubber duck sem achados críticos pendentes.
 
 ### Fora de escopo (próximos passos sugeridos)
 - Trocar `confirm()` por *sheets* (P9) e modularizar o JS (P8), só se o app crescer.
@@ -103,3 +103,14 @@ Revisores independentes (agentes de *code review*), cada um num modelo de fornec
 Verificações extras do autor: (1) os testes de segurança **falham** no código antigo (8 de 10) e passam no novo; um teste de XSS passava por engano porque só olhava a última aba, e foi corrigido para checar aba por aba. (2) CSP validada num Edge real (headless): as 5 abas renderizam, o service worker registra e não há violação no console.
 
 **DoD M2:** ✅ payload XSS não injeta em nenhuma aba · ✅ tipos errados não quebram o render · ✅ CSP sem violações · ✅ ida e volta idêntica · ✅ achados resolvidos (61 testes).
+
+### M3 — offline e versão do cache
+| Revisor (modelo) | Achado | Decisão |
+|---|---|---|
+| GPT‑5.3‑codex (OpenAI) | Nenhum achado relevante. | — |
+| MAI‑code‑2 (Microsoft) | Nenhum achado relevante. | — |
+| Claude Haiku 4.5 (Anthropic) | Ícone pedido offline e fora do cache: o `fetch` rejeitava sem `.catch`. O navegador trata como erro de rede, mas fica uma rejeição solta no console do SW. | ✅ Corrigido: devolve `Response.error()` explícito. Teste de regressão. |
+
+Verificações extras do autor: (1) os testes do SW rodados contra o `sw.js` antigo falham exatamente nos bugs do P4 (6 de 15: 404 entrando no cache, `widget.js`/`manifest.json` presos na versão velha, lock). (2) Trocar um ícone sem `npm run cache:bump` faz a suíte falhar, e depois do bump ela volta a passar. (3) Num Edge real (headless), o app abre controlado pelo SW com o servidor respondendo 404 e também offline. (4) Decisão: como `index.html`, `widget.js` e `manifest.json` agora vêm da rede primeiro, só os ícones entram no hash, e a rotina de segunda (editar o `CONFIG`) continua sem precisar mexer no `CACHE`.
+
+**DoD M3:** ✅ testes do SW (404, offline, rede primeiro) · ✅ lock falha sem bump · ✅ README revisado · ✅ achados resolvidos (62 testes).

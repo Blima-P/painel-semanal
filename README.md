@@ -140,7 +140,7 @@ O agente mexe no objeto `CONFIG` no topo do `index.html` (datas, metas, demandas
 ## 🛠️ Pros curiosos
 
 - `index.html`: o app inteiro (HTML + CSS + JS), sem build e sem dependências. O `CONFIG` fica no topo.
-- `sw.js`: service worker (modo offline). Quando publicar mudanças, aumente o `CACHE` (ex.: `painel-v10` → `painel-v11`).
+- `sw.js`: service worker (modo offline). `index.html`, `widget.js` e `manifest.json` vêm sempre da rede quando há internet (o cache é só reserva offline, e páginas de erro como 404 nunca entram nele), então a rotina de segunda **não** precisa mexer no `CACHE`. Só os ícones são servidos do cache: se trocar um ícone ou a lista `ASSETS`, rode `npm run cache:bump` (aumenta o `CACHE`, ex.: `painel-v11` → `painel-v12`, e atualiza `tests/sw-assets.lock.json`). Um teste falha se você esquecer.
 - `manifest.json` + ícones: deixam instalar como app.
 - `widget.js`: script do widget pro Scriptable (o botão **Copiar script** já preenche o id do Gist).
 - Os dados ficam no `localStorage` com a chave `painelSemanal.v1`.
@@ -154,6 +154,8 @@ python -m http.server 8000
 
 ### Testes automatizados
 O app continua **sem dependências**; o `package.json` é só para os testes. Eles abrem o próprio `index.html` num navegador simulado ([jsdom](https://github.com/jsdom/jsdom)) numa data fixa e conferem a lógica: % do dia, metas, sequências, recompensa de jogo, virada de semana e o merge do `CONFIG`. A maioria usa um `CONFIG` congelado (`tests/fixtures/config.js`), então atualizar a semana **não** quebra os testes; um teste de fumaça abre o `CONFIG` real na data de hoje para pegar erro de digitação.
+
+Também há testes de segurança (`tests/security.test.js`: backup malicioso não injeta HTML, backup malformado é reparado ou recusado) e do service worker (`tests/sw.test.js`: o `sw.js` real roda com rede e cache simulados).
 
 ```bash
 npm ci     # uma vez (precisa do Node 22.22+ ou 24.15+)

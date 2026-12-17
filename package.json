@@ -5,7 +5,8 @@
   "description": "Ferramentas de desenvolvimento do Painel Semanal (o app publicado não usa dependências).",
   "license": "MIT",
   "scripts": {
-    "test": "node --test \"tests/**/*.test.js\""
+    "test": "node --test \"tests/**/*.test.js\"",
+    "cache:bump": "node scripts/cache-bump.js"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26"
