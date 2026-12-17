@@ -70,8 +70,13 @@ function loadApp({ date = '2026-10-28', storage = {}, realConfig = false } = {})
       return el;
     },
     tab(name) { return app.click(`nav.tabs button[data-tab="${name}"]`); },
-    /** Abre uma tela: as abas e também 'graficos'/'historico' (segmento dentro de Progresso). */
+    /** Abre uma tela: as abas, 'graficos'/'historico' (segmento de Progresso) e 'ajustes/<página>'. */
     view(name) {
+      if (name.startsWith('ajustes/')) {
+        app.tab('ajustes');
+        if (w.eval('ui.edPage')) app.tab('ajustes'); // tocar de novo na aba volta à raiz
+        return app.click(`#app [data-act="ed-go"][data-page="${name.slice(8)}"]`);
+      }
       if (name !== 'graficos' && name !== 'historico') return app.tab(name);
       if (w.eval('ui.tab') !== 'progresso') app.tab('progresso');
       return app.click(`#app .seg button[data-act="seg-prog"][data-v="${name}"]`);

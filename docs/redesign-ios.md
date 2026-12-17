@@ -72,10 +72,10 @@ e revisão "rubber duck" por 3 agentes de modelos diferentes (GPT, MAI e Claude 
 - Modo **Editar** na lista: botão de apagar e alça para **arrastar e reordenar** (setas ↑/↓ no teclado).
 - Widget, backup e zona de perigo preservados.
 - **DoD**
-  - [ ] Todas as listas editáveis pela folha; validação (texto vazio não salva).
-  - [ ] Reordenar por arrastar e por teclado.
-  - [ ] Navegação Ajustes ⇄ subpáginas com botão voltar.
-  - [ ] Testes de edição, reordenação e remoção.
+  - [x] Todas as listas editáveis pela folha; validação (texto vazio não salva).
+  - [x] Reordenar por arrastar e por teclado.
+  - [x] Navegação Ajustes ⇄ subpáginas com botão voltar.
+  - [x] Testes de edição, reordenação e remoção.
 
 ### R4. Progresso: gráficos interativos
 - Segmento **Gráficos | Histórico**.
@@ -116,3 +116,14 @@ Os 2 testes de regressão falham no código antes da correção e passam depois.
 | Claude Haiku 4.5 | Nenhum problema | — |
 
 Os 8 testes de regressão falham no código antes da correção e passam depois.
+
+### R3
+| Revisor | Achado | Decisão |
+|---|---|---|
+| GPT-5.3 Codex | Nenhum problema | — |
+| MAI-Code-2 | Um render no meio do arraste deixava o gesto antigo reordenar a lista ao soltar | ✅ Corrigido: o render cancela o arraste em andamento. Teste de regressão |
+| MAI-Code-2 | Salvar/apagar pela folha recriava a lista e o foco se perdia ao fechar | ✅ Corrigido: ao fechar, o foco vai para o item salvo, para quem abriu a folha ou para "Novo…". Teste de regressão |
+| MAI-Code-2 | Apagar tudo / importar backup mantinham listas no modo Editar | ✅ Corrigido: `ui.editing` é zerado. Teste de regressão |
+| Claude Haiku 4.5 | Nenhum problema | — |
+
+Os 3 testes de regressão falham no código antes da correção e passam depois.

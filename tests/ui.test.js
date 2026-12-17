@@ -13,7 +13,7 @@ describe('navegação (R1)', () => {
     const tabs = [...app.document.querySelectorAll('nav.tabs button[data-tab]')].map(b => b.dataset.tab);
     assert.deepEqual(tabs, ['dia', 'semana', 'progresso', 'ajustes']);
     assert.equal(app.document.getElementById('themeBtn'), null);
-    assert.deepEqual([...app.document.querySelectorAll('header.top button')].map(b => b.id), ['addBtn']);
+    assert.deepEqual([...app.document.querySelectorAll('header.top button:not([hidden])')].map(b => b.id), ['addBtn']);
   });
 
   test('Progresso alterna entre Gráficos e Histórico pelo segmento', () => {
@@ -320,5 +320,236 @@ describe('Hoje (R2)', () => {
     await new Promise(r => setTimeout(r, 20));
     assert.ok(!t.classList.contains('show'));
     assert.ok(t.hasAttribute('inert'));
+  });
+});
+
+describe('Ajustes (R3)', () => {
+  const form = () => app.document.getElementById('itemForm');
+  const sheetOpen = () => app.document.getElementById('itemDlg').hasAttribute('open');
+  const submit = () => form().requestSubmit(form().querySelector('.bar-ok'));
+  const toastTxt = () => app.document.getElementById('toast').textContent;
+  const title = () => app.document.getElementById('pageTitle').textContent;
+  const ids = key => [...app.document.querySelectorAll(`#app .lr-list[data-key="${key}"] > .lr`)].map(r => r.dataset.id);
+  const editOn = () => app.click('#app [data-act="toggle-edit"][aria-expanded="false"]');
+
+  test('raiz lista as páginas; entrar e voltar preserva rolagem e devolve o foco', () => {
+    open();
+    const w = app.window, calls = [];
+    const scrollY = y => Object.defineProperty(w, 'scrollY', { value: y, configurable: true });
+    w.scrollTo = (x, y) => { calls.push(y); scrollY(y); };
+    app.tab('ajustes');
+    const pages = [...app.document.querySelectorAll('#app [data-act="ed-go"]')].map(b => b.dataset.page);
+    assert.deepEqual(pages, ['metas', 'habitos', 'fixas', 'demandas', 'eventos', 'pref', 'widget', 'backup', 'perigo']);
+    const back = app.document.getElementById('backBtn');
+    assert.ok(back.hidden);
+    scrollY(420);
+    app.click('#app [data-act="ed-go"][data-page="habitos"]');
+    assert.equal(title(), 'Hábitos');
+    assert.ok(!back.hidden && app.document.body.classList.contains('has-back'));
+    assert.equal(calls.at(-1), 0, 'subpágina abre no topo');
+    assert.equal(app.document.activeElement, back, 'foco vai para o Voltar');
+    back.click();
+    assert.equal(title(), 'Ajustes');
+    assert.ok(back.hidden && !app.document.body.classList.contains('has-back'));
+    assert.equal(calls.at(-1), 420, 'volta para a rolagem da raiz');
+    assert.equal(app.document.activeElement?.dataset.page, 'habitos');
+    assert.deepEqual(app.errors, []);
+  });
+
+  test('tocar de novo em Ajustes numa subpágina volta à raiz; trocar de aba mantém a subpágina', () => {
+    open();
+    app.view('ajustes/metas');
+    app.tab('dia'); app.tab('ajustes');
+    assert.equal(title(), 'Metas semanais', 'voltar à aba mantém onde estava');
+    app.tab('ajustes');
+    assert.equal(title(), 'Ajustes');
+    assert.ok(app.document.querySelector('#app [data-act="ed-go"]'));
+  });
+
+  test('editar meta pela folha: título obrigatório, área e Salvo', () => {
+    open();
+    app.view('ajustes/metas');
+    app.click('#app [data-act="ed-item"][data-id="g-aws-d3"]');
+    assert.ok(sheetOpen());
+    assert.equal(app.document.getElementById('itTitle').textContent, 'Editar meta');
+    assert.equal(form().querySelector('input[name=icon]'), null, 'meta não tem ícone');
+    form().elements.text.value = '   ';
+    submit();
+    assert.ok(sheetOpen(), 'vazio não salva');
+    assert.match(toastTxt(), /Escreva um título/);
+    form().elements.text.value = 'Revisar Domínio 3';
+    form().elements.area.value = 'saude';
+    submit();
+    assert.ok(!sheetOpen());
+    const g = app.saved().goals.find(x => x.id === 'g-aws-d3');
+    assert.deepEqual([g.text, g.area], ['Revisar Domínio 3', 'saude']);
+    assert.match(toastTxt(), /Salvo/);
+    assert.match(app.document.querySelector('#app [data-act="ed-item"][data-id="g-aws-d3"]').textContent, /Revisar Domínio 3\s*Saúde/);
+  });
+
+  test('novo hábito pela folha nasce ativo, com ícone padrão e marcável em Hoje', () => {
+    open();
+    app.view('ajustes/habitos');
+    app.click('#app [data-act="ed-new"][data-key="habits"]');
+    assert.equal(app.document.getElementById('itTitle').textContent, 'Novo hábito');
+    assert.ok(form().elements.enabled.checked);
+    form().elements.text.value = 'Meditar';
+    form().elements.when.value = 'training';
+    submit();
+    const h = app.saved().habits.at(-1);
+    assert.deepEqual({ ...h, id: 0 }, { id: 0, type: 'check', custom: true, label: 'Meditar', icon: '⭐', when: 'training', enabled: true });
+    assert.match(toastTxt(), /Adicionado/);
+    app.tab('dia');
+    assert.ok(app.document.querySelector(`#app button.check[data-act="toggle-habit"][data-id="${h.id}"]`));
+  });
+
+  test('editar hábito: ícone, quando e a chave Ativo; a chave da lista também liga/desliga', () => {
+    open();
+    app.view('ajustes/habitos');
+    app.click('#app [data-act="ed-item"][data-id="h-sono"]');
+    form().elements.icon.value = '🛌';
+    form().elements.enabled.checked = false;
+    submit();
+    let h = app.saved().habits.find(x => x.id === 'h-sono');
+    assert.deepEqual([h.icon, h.enabled, h.label], ['🛌', false, 'Dormir 7 a 8 horas']);
+    const sw = '#app .switch[data-act="toggle-enabled"][data-id="h-sono"]';
+    assert.equal(app.document.querySelector(sw).getAttribute('aria-pressed'), 'false');
+    app.document.querySelector(sw).focus();
+    app.click(sw);
+    assert.equal(app.saved().habits.find(x => x.id === 'h-sono').enabled, true);
+    assert.equal(app.document.activeElement?.dataset.fk, 'sw-h-sono', 'foco fica na chave');
+  });
+
+  test('apagar pelo modo Editar e pela folha oferece Desfazer', () => {
+    open();
+    app.view('ajustes/fixas');
+    editOn();
+    assert.ok(app.document.querySelector('#app .lr-del'));
+    app.click('#app .lr-del[data-key="fixed:0"][data-id="fx-academia"]');
+    assert.deepEqual(app.saved().fixed[0].map(x => x.id), ['fx-muay']);
+    app.click('#toast .toast-act');
+    assert.deepEqual(app.saved().fixed[0].map(x => x.id), ['fx-muay', 'fx-academia']);
+    app.click('#app [data-act="ed-item"][data-key="fixed:1"][data-id="fx-correr"]');
+    app.click('#itemForm [data-sheet-del]');
+    assert.ok(!sheetOpen());
+    assert.deepEqual(app.saved().fixed[1].map(x => x.id), ['fx-academia']);
+    assert.equal(app.document.querySelector('#toast .toast-act')?.textContent, 'Desfazer');
+  });
+
+  test('reordenar pelo teclado (setas na alça) e anunciar a posição', () => {
+    open();
+    app.view('ajustes/metas');
+    assert.equal(app.document.querySelector('#app .lr-grip'), null, 'alça só no modo Editar');
+    editOn();
+    const before = ids('goals');
+    const grip = () => app.document.querySelector('#app .lr-grip[data-id="g-trab-demandas"]');
+    grip().focus();
+    grip().dispatchEvent(new app.window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    assert.deepEqual(app.saved().goals.slice(0, 2).map(g => g.id), ['g-trab-demandas', 'g-trab-horario']);
+    assert.match(toastTxt(), new RegExp(`Posição 1 de ${before.length}$`));
+    assert.equal(app.document.activeElement, grip(), 'foco continua na alça');
+    grip().dispatchEvent(new app.window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    assert.deepEqual(ids('goals'), ['g-trab-demandas', 'g-trab-horario', ...before.slice(2)], 'no topo não sai do lugar');
+  });
+
+  test('reordenar arrastando a alça (pointer)', () => {
+    open();
+    app.view('ajustes/habitos');
+    editOn();
+    const w = app.window;
+    w.Element.prototype.getBoundingClientRect = function () {
+      const rows = this.parentElement ? [...this.parentElement.children].filter(e => e.classList.contains('lr')) : [];
+      const i = Math.max(0, rows.indexOf(this));
+      return { top: i * 50, height: 50, bottom: i * 50 + 50, left: 0, right: 300, width: 300 };
+    };
+    const ev = (type, el, y) => el.dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientY: y, button: 0 }));
+    const grip = app.document.querySelector('#app .lr-grip[data-id="h-agua"]');
+    ev('pointerdown', grip, 25);
+    assert.ok(grip.closest('.lr').classList.contains('lift'));
+    ev('pointermove', grip, 25 + 110);
+    const rows = [...app.document.querySelectorAll('#app .lr-list[data-key="habits"] > .lr')];
+    assert.equal(rows[1].style.transform, 'translateY(-50px)', 'as de baixo sobem para abrir espaço');
+    ev('pointerup', grip, 25 + 110);
+    assert.deepEqual(app.saved().habits.slice(0, 3).map(h => h.id), ['h-sono', 'h-exercicio', 'h-agua']);
+    assert.equal(app.document.querySelector('#app .lr.lift'), null);
+    assert.deepEqual(app.errors, []);
+  });
+
+  test('card Saúde no modo Editar cria override só daquele dia', () => {
+    open();
+    app.click('#app [data-act="toggle-edit"][data-key="health:2026-10-28"]');
+    app.click('#app [data-act="ed-new"][data-key="override:2026-10-28"]');
+    assert.equal(app.document.getElementById('itTitle').textContent, 'Nova atividade');
+    assert.match(form().textContent, /Vale só para quarta-feira 28\/10/);
+    form().elements.icon.value = '🧘';
+    form().elements.text.value = 'Yoga';
+    submit();
+    const s = app.saved();
+    assert.deepEqual(s.week.days['2026-10-28'].fixedOverride.map(x => x.text), ['Muay thai', 'Academia', 'Yoga']);
+    assert.deepEqual(s.fixed[2].map(x => x.text), ['Muay thai', 'Academia'], 'o padrão não muda');
+  });
+
+  test('demandas e compromissos das páginas abrem a folha de tarefa/compromisso', () => {
+    open();
+    app.view('ajustes/eventos');
+    app.click('#app [data-act="ed-new"][data-key="events:2026-10-30"]');
+    assert.equal(form().dataset.kind, 'event');
+    assert.equal(form().elements.date.value, '2026-10-30');
+    form().elements.text.value = 'Dentista';
+    submit();
+    assert.equal(app.saved().week.days['2026-10-30'].events.at(-1).text, 'Dentista');
+    assert.equal(title(), 'Compromissos');
+  });
+  // rubber duck R3 (MAI): um render no meio do arraste deixava o gesto antigo reordenar a lista no pointerup
+  test('render durante o arraste cancela a reordenação', () => {
+    open();
+    app.view('ajustes/habitos');
+    editOn();
+    const w = app.window;
+    w.Element.prototype.getBoundingClientRect = function () {
+      const rows = this.parentElement ? [...this.parentElement.children].filter(e => e.classList.contains('lr')) : [];
+      const i = Math.max(0, rows.indexOf(this));
+      return { top: i * 50, height: 50, bottom: i * 50 + 50, left: 0, right: 300, width: 300 };
+    };
+    const ev = (type, el, y) => el.dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientY: y, button: 0 }));
+    const before = app.saved()?.habits?.map(h => h.id) ?? app.json('state.habits.map(h => h.id)');
+    const grip = app.document.querySelector('#app .lr-grip[data-id="h-agua"]');
+    ev('pointerdown', grip, 25);
+    ev('pointermove', grip, 135);
+    app.run('render()');
+    ev('pointerup', app.document.getElementById('app'), 135);
+    assert.deepEqual(app.json('state.habits.map(h => h.id)'), before);
+  });
+
+  // rubber duck R3 (MAI): salvar/apagar pela folha recriava a lista e o foco caía no vazio
+  test('ao fechar a folha, o foco volta para o item salvo (ou para "Novo" se apagado)', () => {
+    open();
+    app.view('ajustes/metas');
+    const row = () => app.document.querySelector('#app [data-act="ed-item"][data-id="g-aws-d3"]');
+    row().focus();
+    row().dispatchEvent(new app.window.MouseEvent('click', { bubbles: true }));
+    form().elements.text.value = 'Outro texto';
+    submit();
+    assert.equal(app.document.activeElement, row());
+    app.click('#app [data-act="ed-new"][data-key="goals"]');
+    form().elements.text.value = 'Meta nova';
+    submit();
+    const novo = app.saved().goals.at(-1).id;
+    assert.equal(app.document.activeElement?.dataset.id, novo, 'foco no item criado');
+    app.document.activeElement.dispatchEvent(new app.window.MouseEvent('click', { bubbles: true }));
+    app.click('#itemForm [data-sheet-del]');
+    assert.equal(app.document.activeElement?.dataset.fk, 'new-goals');
+  });
+
+  // rubber duck R3 (MAI): reset/importação mantinham listas no modo Editar
+  test('apagar todos os dados sai do modo Editar', () => {
+    open();
+    app.view('ajustes/metas');
+    editOn();
+    app.view('ajustes/perigo');
+    app.click('#app [data-act="reset-all"]');
+    app.view('ajustes/metas');
+    assert.equal(app.document.querySelector('#app [data-act="toggle-edit"]').getAttribute('aria-expanded'), 'false');
+    assert.equal(app.document.querySelector('#app .lr-grip'), null);
   });
 });

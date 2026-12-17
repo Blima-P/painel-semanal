@@ -429,12 +429,6 @@ details.sec > summary::after {
 details.sec[open] > summary::after { transform: rotate(45deg); }
 details.sec[open] > summary { border-bottom: .5px solid var(--sep); }
 details.sec > .inner { padding: 6px 16px 16px; }
-.ed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 0; border-bottom: .5px solid var(--sep); }
-.ed-row:last-of-type { border-bottom: 0; }
-.ed-row input[type=text], .ed-row select { min-width: 0; }
-.ed-row input[type=text]:not(.ico-in) { order: -1; flex: 1 1 100%; }
-.ed-row .ico-in { width: 56px; flex: none; text-align: center; }
-.ed-row .push { margin-left: auto; }
 input[type=text], input[type=time], input[type=number], input[type=password], select {
   min-height: 44px; border: 0; border-radius: 10px; background: var(--fill); padding: 0 12px; font-size: 17px;
 }
@@ -450,16 +444,9 @@ input[type=text], input[type=time], input[type=number], input[type=password], se
 select { -webkit-appearance: none; appearance: none; padding-right: 30px;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
-.ed-btn {
-  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--fill); color: var(--primary);
-  font-size: 18px; padding: 0; display: grid; place-items: center;
-}
-.ed-btn:disabled { opacity: .3; cursor: default; }
-.ed-btn.del { color: var(--danger-text); background: color-mix(in srgb, var(--danger) 13%, transparent); }
 .add-form { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .card > .stack > .add-form { padding: 6px 16px 4px; margin: 0; }
 .add-form input[type=text] { flex: 1 1 150px; }
-.add-form .ico-in { flex: 0 0 56px; text-align: center; }
 .sub-h { font-weight: 600; margin: 16px 0 4px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; }
 .sub-h:first-child { margin-top: 4px; }
 .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: .5px solid var(--sep); }
@@ -475,6 +462,65 @@ select { -webkit-appearance: none; appearance: none; padding-right: 30px;
 }
 .switch[aria-pressed="true"] { background-color: var(--ok); }
 .switch[aria-pressed="true"]::after { transform: translateX(20px); }
+
+/* ---------- Ajustes: navegação e listas editáveis ---------- */
+.nav-list, .lr-list { background: var(--card); border-radius: var(--radius); margin: 0 0 22px; overflow: hidden; }
+.nav-row, .lr-main, .lr-add {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 16px;
+  border: 0; background: none; text-align: left; font-size: 17px; transition: background .15s;
+}
+.nav-row:active, .lr-main:active, .lr-add:active { background: var(--fill); }
+.nav-row + .nav-row::before, .lr + .lr::before, .lr + .lr-add::before {
+  content: ""; position: absolute; top: 0; left: 60px; right: 0; height: .5px; background: var(--sep);
+}
+.nav-row .nr-t { flex: 1; min-width: 0; }
+.nav-row .nr-d { color: var(--muted); }
+.lr { position: relative; display: flex; align-items: center; background: var(--card); transition: transform .2s cubic-bezier(.2, .9, .3, 1); }
+.lr-list:not(:has(.lr-ico)) .lr + .lr::before, .lr-list:not(:has(.lr-ico)) .lr + .lr-add::before { left: 16px; }
+.lr-list.editing .lr + .lr::before { left: 96px; }
+.lr-list.editing:not(:has(.lr-ico)) .lr + .lr::before { left: 52px; }
+.lr-main { flex: 1; min-width: 0; }
+.lr-ico { flex: none; width: 32px; text-align: center; font-size: 20px; }
+.lr-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lr-t small { display: block; color: var(--muted); font-size: 14px; margin-top: 1px; }
+.lr .switch { margin-right: 6px; }
+.lr-empty { margin: 0; padding: 14px 16px; }
+.lr-add { color: var(--primary); }
+.lr-add .plus { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.lr-add .plus::before, .lr-add .plus::after { background: var(--primary); }
+.lr-del { flex: none; position: relative; width: 22px; height: 22px; margin-left: 14px; border: 0; border-radius: 50%; background: var(--danger); padding: 0; }
+.lr-del::after { content: ""; position: absolute; left: 5px; right: 5px; top: 50%; height: 2.4px; margin-top: -1.2px; border-radius: 2px; background: #fff; }
+.lr-del::before { content: ""; position: absolute; inset: -11px; } /* área de toque de 44px */
+.lr-grip {
+  flex: none; width: 48px; min-height: 50px; border: 0; padding: 0; touch-action: none; cursor: grab;
+  background: linear-gradient(var(--ring-off), var(--ring-off)) center calc(50% - 6px) / 20px 2px no-repeat,
+              linear-gradient(var(--ring-off), var(--ring-off)) center / 20px 2px no-repeat,
+              linear-gradient(var(--ring-off), var(--ring-off)) center calc(50% + 6px) / 20px 2px no-repeat;
+}
+.lr.lift { z-index: 3; transition: none; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); border-radius: 10px; }
+.card .lr-list { background: none; border-radius: 0; margin: 0; }
+.pg-note { margin: 0 4px 14px; }
+.foot { text-align: center; }
+.back-btn {
+  position: fixed; z-index: 16; top: calc(4px + env(safe-area-inset-top)); left: max(4px, env(safe-area-inset-left), calc(50% - 384px));
+  display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 8px; border: 0; background: none; color: var(--primary); font-size: 17px;
+}
+.back-btn svg { width: 12px; height: 21px; }
+.back-btn[hidden] { display: none; }
+.back-btn:active { opacity: .5; }
+body.has-back header.top { padding-top: calc(42px + env(safe-area-inset-top)); }
+body.has-back #weekRange { display: none; }
+.frow input.sw-in { flex: none; margin-left: auto; }
+.sw-in {
+  -webkit-appearance: none; appearance: none; position: relative; width: 51px; height: 31px; border-radius: 99px; margin: 0;
+  background: var(--fill2); transition: background-color .25s;
+}
+.sw-in::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16); transition: transform .25s cubic-bezier(.3, .7, .3, 1.2);
+}
+.sw-in:checked { background: var(--ok); }
+.sw-in:checked::after { transform: translateX(20px); }
 
 /* ---------- toast e folha (sheet) ---------- */
 #toast {
@@ -638,6 +684,7 @@ dialog.closing::backdrop { animation: fadeOut .23s ease forwards; }
 <body>
 <div class="navbar blur" aria-hidden="true"><span id="navTitle"></span></div>
 <header class="top">
+  <button type="button" class="back-btn" id="backBtn" hidden><svg viewBox="0 0 12 21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10.5 10 19"/></svg>Ajustes</button>
   <div class="grow">
     <div class="eyebrow" id="weekRange"></div>
     <h1 id="pageTitle">Painel Semanal</h1>
@@ -699,7 +746,8 @@ const num = n => Number(n || 0).toLocaleString('pt-BR', { maximumFractionDigits:
 
 /* ============================== Estado ============================== */
 let state = null;
-const ui = { tab: 'dia', day: null, editing: {}, open: new Set(['ed-metas']), pop: null, swWaiting: null, prog: 'graficos', scroll: {} };
+const ui = { tab: 'dia', day: null, editing: {}, open: new Set(), pop: null, swWaiting: null, prog: 'graficos', scroll: {}, edPage: null, edScroll: 0 };
+let reo = null; // arraste em andamento na alça de reordenar
 
 function buildWeek(start) {
   const days = {};
@@ -1287,7 +1335,7 @@ function cardWork(d, wd, day) {
   let h = `<section class="card area-trabalho">${areaH(d, 'trabalho', 'Trabalho', { extra: editToggle(key, 'demandas') })}<div class="stack">`;
   if (isWork(wd) && !hiddenDone(day.onTime, 'ontime-' + d, cnt)) h += checkBtn({ fk: 'ontime-' + d, act: 'toggle-ontime', label: `Cheguei no horário`, sub: esc(state.settings.workStartTime), done: day.onTime });
   if (editing) {
-    h += `<div class="sub-h">Demandas do dia</div>${listEditor('demands:' + d, day.demands)}`;
+    h += listRows('demands:' + d, day.demands, { editing: true, detail: x => x.carried ? '↪ da semana anterior' : '', add: 'Nova demanda' });
   } else {
     if (!day.demands.length && !isWork(wd)) h += `<p class="muted small">Sem expediente hoje.</p>`;
     day.demands.forEach(x => {
@@ -1307,7 +1355,7 @@ function cardHealth(d, wd, day) {
   let h = `<section class="card area-saude">${areaH(d, 'saude', 'Saúde', { extra: editToggle(key, 'treinos do dia') })}<div class="stack">`;
   if (editing) {
     h += `<p class="muted small">Mudanças aqui valem só para ${WD_LONG[wd].toLowerCase()} ${fmtBR(d)}. Para mudar o padrão, use a aba Ajustes.</p>`;
-    h += listEditor('override:' + d, fixedFor(d));
+    h += listRows('override:' + d, fixedFor(d), { editing: true, icon: true, add: 'Nova atividade' });
     if (day.fixedOverride) h += `<button type="button" class="btn sm" data-act="reset-override" data-date="${d}">Voltar ao treino padrão</button>`;
   } else if (isRest(wd)) {
     h += `<p class="rest-msg">🛌 <b>Descanso total.</b> <span class="muted">Sem treino hoje, só recuperar.</span></p>`;
@@ -1576,72 +1624,120 @@ function getList(key, create) {
   return null;
 }
 
-function listEditor(key, items, opts = {}) {
-  const k = esc(key);
-  let h = items.length ? '' : `<p class="muted small">Nada aqui ainda.</p>`;
+// Lista no estilo Ajustes do iOS: tocar na linha abre a folha de edição. No modo Editar aparecem
+// o botão de apagar (−) e a alça para arrastar (ou mover com as setas ↑/↓ do teclado).
+function listRows(key, items, o = {}) {
+  const k = esc(key), sortable = o.editing && !o.noSort && items.length > 1;
+  let h = `<div class="lr-list${o.editing ? ' editing' : ''}" data-key="${k}">`;
+  if (!items.length) h += `<p class="muted small lr-empty">Nada aqui ainda.</p>`;
   items.forEach((it, i) => {
-    const label = it.text ?? it.label;
-    h += `<div class="ed-row">
-      <button type="button" class="ed-btn" data-act="move" data-key="${k}" data-id="${esc(it.id)}" data-dir="-1" aria-label="Mover para cima: ${esc(label)}" ${i === 0 ? 'disabled' : ''}>↑</button>
-      <button type="button" class="ed-btn" data-act="move" data-key="${k}" data-id="${esc(it.id)}" data-dir="1" aria-label="Mover para baixo: ${esc(label)}" ${i === items.length - 1 ? 'disabled' : ''}>↓</button>
-      ${opts.icons ? `<input type="text" class="ico-in" data-edit-icon="${k}" data-id="${esc(it.id)}" value="${esc(it.icon || '')}" aria-label="Ícone de ${esc(label)}" maxlength="4">` : ''}
-      <input type="text" data-edit="${k}" data-id="${esc(it.id)}" value="${esc(label)}" aria-label="Editar: ${esc(label)}">
-      ${opts.area ? `<select data-edit-area="${k}" data-id="${esc(it.id)}" aria-label="Área de ${esc(label)}">${AREAS.map(a => `<option value="${a.id}" ${a.id === it.area ? 'selected' : ''}>${a.icon}</option>`).join('')}</select>` : ''}
-      ${opts.toggle ? `<button type="button" class="switch" data-act="toggle-enabled" data-id="${esc(it.id)}" aria-pressed="${!!it.enabled}" aria-label="${esc(label)} ativo"><span class="sr-only">${it.enabled ? 'Ativo' : 'Off'}</span></button>` : ''}
-      <button type="button" class="ed-btn del push" data-act="remove" data-key="${k}" data-id="${esc(it.id)}" aria-label="Remover: ${esc(label)}">🗑</button>
+    const label = String(it.text ?? it.label ?? ''), id = esc(it.id), detail = o.detail?.(it) || '';
+    h += `<div class="lr" data-id="${id}">
+      ${o.editing ? `<button type="button" class="lr-del" data-act="remove" data-key="${k}" data-id="${id}" data-fk="del-${k}-${id}" aria-label="Apagar: ${esc(label)}"></button>` : ''}
+      <button type="button" class="lr-main" data-act="ed-item" data-key="${k}" data-id="${id}" data-fk="lr-${k}-${id}">
+        ${o.icon ? `<span class="lr-ico" aria-hidden="true">${esc(it.icon || '•')}</span>` : ''}<span class="lr-t">${esc(label)}${detail ? `<small>${esc(detail)}</small>` : ''}</span>
+        ${o.editing ? '' : '<span class="chev" aria-hidden="true"></span>'}</button>
+      ${o.toggle && !o.editing ? `<button type="button" class="switch" data-act="toggle-enabled" data-id="${id}" data-fk="sw-${id}" aria-pressed="${!!it.enabled}" aria-label="${esc(label)} ativo"></button>` : ''}
+      ${sortable ? `<button type="button" class="lr-grip" data-key="${k}" data-id="${id}" data-fk="grip-${k}-${id}" aria-label="Reordenar ${esc(label)}, posição ${i + 1} de ${items.length}. Use as setas para cima e para baixo."></button>` : ''}
     </div>`;
   });
-  const fid = 'add-' + key.replace(/[^a-z0-9]/gi, '-');
-  h += `<form class="add-form" data-add="${k}"><label class="sr-only" for="${fid}">Adicionar item</label>
-    ${opts.icons ? `<input type="text" class="ico-in" name="icon" placeholder="🙂" aria-label="Ícone" maxlength="4">` : ''}
-    <input type="text" id="${fid}" name="text" placeholder="${esc(opts.placeholder || 'Novo item')}" autocomplete="off" required>
-    ${opts.area ? `<select name="area" aria-label="Área">${AREAS.map(a => `<option value="${a.id}">${a.icon} ${a.label}</option>`).join('')}</select>` : ''}
-    ${opts.when ? `<select name="when" aria-label="Quando">${Object.entries(WHEN_LABEL).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>` : ''}
-    <button class="btn" type="submit">Adicionar</button></form>`;
+  if (o.add) h += `<button type="button" class="lr-add" data-act="ed-new" data-key="${k}" data-fk="new-${k}"><span class="plus" aria-hidden="true"></span>${esc(o.add)}</button>`;
+  return h + '</div>';
+}
+
+/* ---------- Ajustes: página principal com navegação para subpáginas ---------- */
+const ED_PAGES = {
+  metas: { icon: '🎯', title: 'Metas semanais', color: 'var(--primary)' },
+  habitos: { icon: '✅', title: 'Hábitos', color: 'var(--c-habitos)' },
+  fixas: { icon: '🏋️', title: 'Treino padrão', color: 'var(--c-saude)' },
+  demandas: { icon: '💼', title: 'Demandas da semana', color: 'var(--c-trabalho)' },
+  eventos: { icon: '📅', title: 'Compromissos', color: 'var(--danger)' },
+  pref: { icon: '⚙️', title: 'Preferências', color: 'var(--ring-off)' },
+  widget: { icon: '📲', title: 'Widget do iPhone', color: 'var(--c-trabalho)' },
+  backup: { icon: '💾', title: 'Backup', color: 'var(--ok)' },
+  perigo: { icon: '⚠️', title: 'Zona de perigo', color: 'var(--danger)' }
+};
+function navRow(p, detail = '') {
+  const pg = ED_PAGES[p];
+  return `<button type="button" class="nav-row" data-act="ed-go" data-page="${p}" data-fk="ed-go-${p}"><span class="tile" style="--accent:${pg.color}" aria-hidden="true">${pg.icon}</span>
+    <span class="nr-t">${pg.title}</span>${detail ? `<span class="nr-d">${esc(detail)}</span>` : ''}<span class="chev" aria-hidden="true"></span></button>`;
+}
+function renderEdit() {
+  if (ED_PAGES[ui.edPage]) return edPage(ui.edPage);
+  const s = state.settings, count = k => weekDates().reduce((a, d) => a + state.week.days[d][k].length, 0);
+  const last = localStorage.getItem(BACKUP_KEY);
+  let h = `<h3 class="sec-h">Aparência</h3><div class="group">${segmented('set-theme', s.theme, THEME_OPTS, 'Tema')}</div>`;
+  h += `<h3 class="sec-h">Rotina</h3><div class="nav-list">${navRow('metas', String(state.goals.length))}${navRow('habitos', `${state.habits.filter(x => x.enabled).length} ativos`)}
+    ${navRow('fixas')}${navRow('demandas', String(count('demands')))}${navRow('eventos', String(count('events')))}</div>`;
+  h += `<h3 class="sec-h">Geral</h3><div class="nav-list">${navRow('pref')}${navRow('widget')}${navRow('backup', last ? fmtBR(last) : 'nunca')}</div>`;
+  h += `<div class="nav-list">${navRow('perigo')}</div>`;
+  h += `<p class="muted small foot">Tudo é salvo na hora, só neste aparelho.<br>Configuração v${CONFIG.configVersion} · semana ${fmtBR(state.week.start)}–${fmtBR(weekEnd())}</p>`;
   return h;
 }
-
-const SEC_COLOR = { 'ed-pref': 'var(--ring-off)', 'ed-metas': 'var(--primary)', 'ed-fixas': 'var(--c-saude)', 'ed-demandas': 'var(--c-trabalho)',
-  'ed-eventos': 'var(--danger)', 'ed-habitos': 'var(--c-habitos)', 'ed-widget': 'var(--c-trabalho)', 'ed-backup': 'var(--ok)', 'ed-perigo': 'var(--danger)' };
-function sec(id, icon, title, inner) {
-  return `<details class="sec" data-sec="${id}" ${ui.open.has(id) ? 'open' : ''}><summary><span class="tile" style="--accent:${SEC_COLOR[id] || 'var(--primary)'}" aria-hidden="true">${icon}</span>${title}</summary><div class="inner">${inner}</div></details>`;
-}
-
-function renderEdit() {
-  const s = state.settings;
-  let h = `<p class="muted small">Tudo o que você muda aqui é salvo na hora, só neste aparelho. Faça backups de vez em quando.</p>`;
-  h += `<h3 class="sec-h">Aparência</h3><div class="group">${segmented('set-theme', s.theme, THEME_OPTS, 'Tema')}</div>`;
-  h += sec('ed-pref', '⚙️', 'Preferências', `
+function edPage(p) {
+  const ek = 'ed:' + p, editing = !!ui.editing[ek], s = state.settings;
+  const tools = label => `<div class="list-tools"><h3 class="sec-h">${label}</h3><button type="button" class="tbtn" data-act="toggle-edit" data-key="${ek}" data-fk="edit-${ek}" aria-expanded="${editing}">${editing ? 'OK' : 'Editar'}</button></div>`;
+  const dayH = d => `<h3 class="sec-h">${WD_LONG[weekdayIdx(d)]} ${fmtBR(d)}</h3>`;
+  switch (p) {
+    case 'metas':
+      return `<p class="muted small pg-note">Metas com progresso automático (horas, dias) continuam calculando sozinhas, mas você pode marcar/desmarcar com um toque.</p>`
+        + tools('Esta semana') + listRows('goals', state.goals, { editing, detail: g => `${AREA[g.area]?.label || ''}${g.metric ? ' · automática' : ''}`, add: 'Nova meta' });
+    case 'habitos':
+      return `<p class="muted small pg-note">Use a chave para ligar ou desligar. Água, estudo e acordar usam as metas de Preferências.</p>`
+        + tools('Hábitos') + listRows('habits', state.habits, { editing, icon: true, toggle: true, detail: x => WHEN_LABEL[x.when], add: 'Novo hábito' });
+    case 'fixas':
+      return `<p class="muted small pg-note">O treino de cada dia da semana. Para mudar só um dia, use Editar no card Saúde da aba Hoje.</p>`
+        + tools('Dias da semana') + WD_LONG.map((n, wd) => `<h3 class="sec-h">${n}${isRest(wd) ? ' · descanso total' : ''}</h3>${listRows('fixed:' + wd, state.fixed[wd], { editing, icon: true, add: 'Nova atividade' })}`).join('');
+    case 'demandas':
+      return tools('Semana') + weekDates().map(d => dayH(d) + listRows('demands:' + d, state.week.days[d].demands, { editing, detail: x => x.done ? 'Concluída' : x.carried ? '↪ da semana anterior' : '', add: 'Nova demanda' })).join('');
+    case 'eventos':
+      return `<p class="muted small pg-note">Na aba Hoje, a agenda mostra os compromissos do dia por horário.</p>` + tools('Semana')
+        + weekDates().map(d => dayH(d) + listRows('events:' + d, state.week.days[d].events, { editing, noSort: true, detail: x => x.time || 'Sem horário', add: 'Novo compromisso' })).join('');
+    case 'pref':
+      return `<div class="group form-list">
     <label class="field">Horário de chegada no trabalho<input type="time" data-setting="workStartTime" value="${esc(s.workStartTime)}"></label>
     <label class="field">Horário-alvo para acordar<input type="time" data-setting="wakeTarget" value="${esc(s.wakeTarget)}"></label>
     <label class="field">Meta de água por dia (litros)<input type="number" min="0.5" max="15" step="0.5" inputmode="decimal" data-setting="waterGoalLiters" value="${esc(s.waterGoalLiters)}"></label>
     <label class="field">Tamanho da garrafa/copo do contador
       <select data-setting="bottleLiters">${[0.25, 0.3, 0.5, 0.75, 1, 1.5, 2].map(v => `<option value="${v}" ${Number(s.bottleLiters) === v ? 'selected' : ''}>${num(v)} L</option>`).join('')}</select></label>
-    ${s.studySplit.map((x, i) => `<label class="field">Meta diária de ${esc(x.label)} (horas)<input type="number" min="0" max="12" step="0.5" inputmode="decimal" data-setting="study:${i}" value="${esc(x.hours)}"></label>`).join('')}
-    <label class="field">🎮 Recompensa de jogo<select data-setting="game:enabled">${[['1', 'Ligada'], ['0', 'Desligada']].map(([v, l]) => `<option value="${v}" ${(gameCfg().enabled ? '1' : '0') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    ${s.studySplit.map((x, i) => `<label class="field">Meta diária de ${esc(x.label)} (horas)<input type="number" min="0" max="12" step="0.5" inputmode="decimal" data-setting="study:${i}" value="${esc(x.hours)}"></label>`).join('')}</div>
+    <h3 class="sec-h">🎮 Recompensa de jogo</h3><div class="group form-list">
+    <label class="field">Recompensa<select data-setting="game:enabled">${[['1', 'Ligada'], ['0', 'Desligada']].map(([v, l]) => `<option value="${v}" ${(gameCfg().enabled ? '1' : '0') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="field">Minutos de jogo num dia 100%<input type="number" min="0" max="600" step="15" inputmode="numeric" data-setting="game:dailyMax" value="${esc(gameCfg().dailyMax ?? 90)}"></label>
-    <label class="field">% mínimo do dia para liberar jogo<input type="number" min="0" max="100" step="5" inputmode="numeric" data-setting="game:minPct" value="${Math.round((Number(gameCfg().minPct) || 0) * 100)}"></label>
-    <label class="field">🎯 Nome da prova/meta<input type="text" data-setting="examLabel" value="${esc(s.examLabel || '')}" placeholder="Ex.: AWS Cloud Practitioner (CLF-C02)"></label>
-    <label class="field">Data da prova (deixe vazio para esconder)<input type="date" data-setting="examDate" value="${esc(s.examDate || '')}"></label>`);
-  h += sec('ed-metas', '🎯', 'Metas semanais', `<p class="muted small">Metas com progresso automático (horas, dias) continuam calculando sozinhas, mas você pode marcar/desmarcar com um toque.</p>${listEditor('goals', state.goals, { area: true, placeholder: 'Nova meta' })}`);
-  h += sec('ed-fixas', '🏋️', 'Atividades fixas (padrão semanal)', WD_LONG.map((n, wd) => `<div class="sub-h">${n}${isRest(wd) ? ' · descanso total' : ''}</div>${listEditor('fixed:' + wd, state.fixed[wd], { icons: true, placeholder: 'Nova atividade' })}`).join(''));
-  h += sec('ed-demandas', '💼', 'Demandas por dia', weekDates().map(d => `<div class="sub-h">${WD_LONG[weekdayIdx(d)]} ${fmtBR(d)}</div>${listEditor('demands:' + d, state.week.days[d].demands, { placeholder: 'Nova demanda' })}`).join(''));
-  h += sec('ed-eventos', '📅', 'Compromissos, provas e prazos', weekDates().map(d => `<div class="sub-h">${WD_LONG[weekdayIdx(d)]} ${fmtBR(d)}</div>${listEditor('events:' + d, state.week.days[d].events, { placeholder: 'Ex.: 19h – simulado AWS' })}`).join(''));
-  h += sec('ed-habitos', '✅', 'Hábitos', `<p class="muted small">Use a chave para ligar ou desligar (os extras sugeridos já vêm ativos). Água, estudo e acordar usam as metas de Preferências.</p>
-    ${listEditor('habits', state.habits, { icons: true, toggle: true, when: true, placeholder: 'Novo hábito' })}`);
-  h += sec('ed-widget', '📲', 'Widget do iPhone', widgetSection());
-  h += sec('ed-backup', '💾', 'Backup (JSON)', `<p class="small">O histórico fica salvo neste aparelho até você apagar. Exporte uma cópia (Arquivos, iCloud, WhatsApp) para não perder nada se trocar de celular ou apagar o app.</p>
+    <label class="field">% mínimo do dia para liberar jogo<input type="number" min="0" max="100" step="5" inputmode="numeric" data-setting="game:minPct" value="${Math.round((Number(gameCfg().minPct) || 0) * 100)}"></label></div>
+    <h3 class="sec-h">🎯 Prova ou meta com data</h3><div class="group form-list">
+    <label class="field">Nome<input type="text" data-setting="examLabel" value="${esc(s.examLabel || '')}" placeholder="Ex.: AWS Cloud Practitioner (CLF-C02)"></label>
+    <label class="field">Data (vazio esconde)<input type="date" data-setting="examDate" value="${esc(s.examDate || '')}"></label></div>`;
+    case 'widget':
+      return `<div class="group">${widgetSection()}</div>`;
+    case 'backup':
+      return `<div class="group"><p class="small">O histórico fica salvo neste aparelho até você apagar. Exporte uma cópia (Arquivos, iCloud, WhatsApp) para não perder nada se trocar de celular ou apagar o app.</p>
     <p class="muted small">Último backup: ${localStorage.getItem(BACKUP_KEY) ? fmtBR(localStorage.getItem(BACKUP_KEY)) : 'nunca'}</p>
     <div class="row" style="flex-wrap:wrap"><button type="button" class="btn primary" data-act="export">⬇️ Exportar JSON</button>
     <button type="button" class="btn" data-act="import">⬆️ Importar JSON</button></div>
-    <p class="muted small">No iPhone: em <b>Exportar</b>, escolha <b>Salvar em Arquivos</b> (ou iCloud Drive / WhatsApp). Em <b>Importar</b>, toque em <b>Escolher Arquivo</b> e pegue o <i>painel-backup-….json</i>.</p>`);
-  h += sec('ed-perigo', '⚠️', 'Zona de perigo', `<p class="small">Apaga tudo deste aparelho (semana, histórico e edições) e volta para a configuração inicial.</p>
-    <button type="button" class="btn danger" data-act="reset-all">Apagar todos os dados</button>`);
-  h += `<p class="muted small" style="text-align:center">Configuração v${CONFIG.configVersion} · semana ${fmtBR(state.week.start)}–${fmtBR(weekEnd())}</p>`;
-  return h;
+    <p class="muted small">No iPhone: em <b>Exportar</b>, escolha <b>Salvar em Arquivos</b> (ou iCloud Drive / WhatsApp). Em <b>Importar</b>, toque em <b>Escolher Arquivo</b> e pegue o <i>painel-backup-….json</i>.</p></div>`;
+    case 'perigo':
+      return `<div class="group"><p class="small">Apaga tudo deste aparelho (semana, histórico e edições) e volta para a configuração inicial.</p>
+    <button type="button" class="btn danger" data-act="reset-all">Apagar todos os dados</button></div>`;
+  }
+  return '';
+}
+// Entra numa subpágina de Ajustes (empurra da direita) e volta (desliza para a direita), como no iOS.
+function edGo(p) {
+  if (!ED_PAGES[p]) return;
+  ui.edScroll = window.scrollY; ui.edPage = p; ui.slide = 'l';
+  render(); window.scrollTo(0, 0);
+  if (app.contains(document.activeElement) || document.activeElement === document.body) backBtn.focus({ preventScroll: true });
+}
+function edBack() {
+  const from = ui.edPage;
+  if (!from) return;
+  ui.edPage = null; ui.slide = 'r';
+  render(); window.scrollTo(0, ui.edScroll || 0);
+  app.querySelector(`[data-fk="ed-go-${from}"]`)?.focus({ preventScroll: true });
 }
 /* ============================== Render ============================== */
-const app = document.getElementById('app'), addBtn = document.getElementById('addBtn');
+const app = document.getElementById('app'), addBtn = document.getElementById('addBtn'), backBtn = document.getElementById('backBtn');
 
 const TAB_TITLE = { semana: 'Semana', progresso: 'Progresso', ajustes: 'Ajustes' };
 const THEME_OPTS = [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']];
@@ -1755,6 +1851,7 @@ function banners() {
 
 function render() {
   if (!state.week.days[ui.day]) ui.day = defaultDay();
+  reo = null; // as linhas vão ser recriadas: um arraste em andamento fica cancelado
   const fk = document.activeElement?.dataset?.fk;
   // ordem dos itens focáveis antes de redesenhar: se o item focado sumir, o foco vai para o vizinho
   const fks = fk ? [...app.querySelectorAll('[data-fk]')].map(e => e.dataset.fk) : [];
@@ -1770,9 +1867,12 @@ function render() {
     if (s && !RM.matches && to !== ui.segFrom.i) { s.style.setProperty('--i', ui.segFrom.i); void s.offsetWidth; s.style.setProperty('--i', to); }
     ui.segFrom = null;
   }
-  const title = ui.tab === 'dia' ? (ui.day === todayISO() ? 'Hoje' : WD_LONG[weekdayIdx(ui.day)]) : TAB_TITLE[ui.tab];
+  const sub = ui.tab === 'ajustes' && ED_PAGES[ui.edPage];
+  const title = ui.tab === 'dia' ? (ui.day === todayISO() ? 'Hoje' : WD_LONG[weekdayIdx(ui.day)]) : sub ? sub.title : TAB_TITLE[ui.tab];
   document.getElementById('pageTitle').textContent = title;
   document.getElementById('navTitle').textContent = title;
+  backBtn.hidden = !sub;
+  document.body.classList.toggle('has-back', !!sub);
   document.querySelectorAll('nav.tabs button').forEach(b => {
     if (b.dataset.tab === ui.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
@@ -1845,10 +1945,13 @@ function applyTheme() {
 }
 
 /* ============================== Ações ============================== */
-function moveItem(list, id, dir) {
-  const i = list.findIndex(x => x.id === id), j = i + dir;
-  if (i < 0 || j < 0 || j >= list.length) return;
-  [list[i], list[j]] = [list[j], list[i]];
+// Move o item para a posição `to` da lista (arrastar ou setas no modo Editar).
+function reorder(key, id, to) {
+  const l = getList(key, true), i = l ? l.findIndex(x => x.id === id) : -1;
+  if (i < 0 || to < 0 || to >= l.length || to === i) return false;
+  l.splice(to, 0, l.splice(i, 1)[0]);
+  commit();
+  return true;
 }
 
 const actions = {
@@ -1881,13 +1984,10 @@ const actions = {
   'seg-prog': el => { if (el.dataset.v === ui.prog) return; ui.slide = el.dataset.v === 'historico' ? 'l' : 'r'; ui.prog = el.dataset.v; render(); },
   'set-theme': el => setTheme(el.dataset.v),
   'reset-override': el => { state.week.days[el.dataset.date].fixedOverride = null; commit(); toast('Treino padrão restaurado'); },
-  'move': el => { const l = getList(el.dataset.key, true); if (l) { moveItem(l, el.dataset.id, Number(el.dataset.dir)); commit(); } },
-  'remove': el => {
-    const l = getList(el.dataset.key, true); if (!l) return;
-    const i = l.findIndex(x => x.id === el.dataset.id); if (i < 0) return;
-    if (!confirm(`Remover “${l[i].text ?? l[i].label}”?`)) return;
-    l.splice(i, 1); commit(); toast('Removido');
-  },
+  'remove': el => deleteItem(el.dataset.key, el.dataset.id),
+  'ed-go': el => edGo(el.dataset.page),
+  'ed-item': el => openListSheet(el.dataset.key, el.dataset.id),
+  'ed-new': el => openListSheet(el.dataset.key, null),
   'toggle-enabled': el => { const h = state.habits.find(x => x.id === el.dataset.id); if (h) { h.enabled = !h.enabled; commit(); } },
   'new-week': () => openNewWeek(),
   'export': () => exportJSON(),
@@ -1907,7 +2007,7 @@ const actions = {
   'reset-all': () => {
     if (!confirm('Apagar TODOS os dados deste aparelho? Exporte um backup antes, se quiser.')) return;
     if (!confirm('Tem certeza? Isso não pode ser desfeito.')) return;
-    [STORAGE_KEY, BACKUP_KEY, SNOOZE_KEY].forEach(k => localStorage.removeItem(k)); hydrate(null); ui.day = defaultDay(); commit(); toast('Dados apagados');
+    [STORAGE_KEY, BACKUP_KEY, SNOOZE_KEY].forEach(k => localStorage.removeItem(k)); hydrate(null); ui.day = defaultDay(); ui.edPage = null; ui.editing = {}; commit(); toast('Dados apagados');
   },
   'del-history': el => {
     if (!confirm('Remover esta semana do histórico?')) return;
@@ -1992,18 +2092,7 @@ function deleteItem(key, id) {
 
 app.addEventListener('change', e => {
   const el = e.target;
-  if (el.dataset.edit !== undefined || el.dataset.editIcon !== undefined) {
-    const key = el.dataset.edit ?? el.dataset.editIcon, list = getList(key, true), it = list?.find(x => x.id === el.dataset.id);
-    if (!it) return;
-    const v = el.value.trim();
-    if (el.dataset.editIcon !== undefined) it.icon = v;
-    else if (!v) { el.value = it.text ?? it.label; return toast('O texto não pode ficar vazio'); }
-    else if ('label' in it && !('text' in it)) it.label = v; else it.text = v;
-    commit(); toast('Salvo');
-  } else if (el.dataset.editArea !== undefined) {
-    const it = getList(el.dataset.editArea)?.find(x => x.id === el.dataset.id);
-    if (it) { it.area = el.value; commit(); toast('Salvo'); }
-  } else if (el.dataset.setting) {
+  if (el.dataset.setting) {
     const k = el.dataset.setting, s = state.settings;
     if (k.startsWith('study:')) {
       const v = Number(el.value); if (!(v >= 0)) return render();
@@ -2038,12 +2127,7 @@ app.addEventListener('submit', e => {
   if (!text) return;
   const key = form.dataset.add, list = getList(key, true);
   if (!list) return;
-  const kind = key.split(':')[0], item = { id: uid() };
-  if (kind === 'habits') Object.assign(item, { icon: String(fd.get('icon') || '').trim() || '⭐', label: text, type: 'check', when: fd.get('when') || 'all', enabled: true, custom: true });
-  else if (kind === 'goals') Object.assign(item, { area: fd.get('area') || 'trabalho', text });
-  else if (kind === 'demands') Object.assign(item, { text, done: false });
-  else Object.assign(item, { text }, fd.get('icon') ? { icon: String(fd.get('icon')).trim() } : {});
-  list.push(item);
+  list.push({ id: uid(), text, done: false }); // só a adição rápida de demandas usa este form
   const inputId = form.querySelector('input[name=text]')?.id;
   commit();
   toast('Adicionado');
@@ -2067,6 +2151,7 @@ document.querySelector('nav.tabs').addEventListener('click', e => {
   const to = b.dataset.tab, again = to === ui.tab;
   // tocar de novo na aba ativa: volta ao topo (e, em Hoje, ao dia de hoje), como no iOS
   if (again && to === 'dia') ui.day = defaultDay();
+  if (again && to === 'ajustes' && ui.edPage) { ui.edPage = null; ui.slide = 'r'; }
   goTab(to, again);
 });
 // Troca de aba guardando a rolagem da aba que sai e restaurando a da que entra (ou o topo, com `top`).
@@ -2131,7 +2216,7 @@ function openItemSheet({ kind = 'demand', date, id } = {}) {
   if (!dates.includes(date)) date = defaultDay();
   const it = id ? getList(`${KIND_LIST[kind]}:${date}`)?.find(x => x.id === id) : null;
   if (id && !it) return;
-  itemForm._ctx = { kind, date, id: it ? id : null };
+  itemForm._ctx = { kind, date, id: it ? id : null, from: document.activeElement?.dataset?.fk };
   itemForm.dataset.kind = kind;
   const what = kind === 'event' ? 'compromisso' : 'tarefa';
   itemForm.innerHTML = `<div class="sheet-bar">
@@ -2156,16 +2241,25 @@ itemForm.addEventListener('submit', e => {
   e.preventDefault();
   if (itemDlg.classList.contains('closing')) return; // toque duplo enquanto a folha desce não salva de novo
   const v = e.submitter?.value || 'ok';
-  if (v === 'ok' && !saveItemForm()) return;
+  if (v === 'ok' && !(itemForm._ctx.list ? saveListForm() : saveItemForm())) return;
   closeSheet(itemDlg, v);
 });
 itemForm.addEventListener('click', e => {
   if (!e.target.closest('[data-sheet-del]') || itemDlg.classList.contains('closing')) return;
   const c = itemForm._ctx;
   closeSheet(itemDlg, 'del');
-  deleteItem(`${KIND_LIST[c.kind]}:${c.date}`, c.id);
+  deleteItem(c.list || `${KIND_LIST[c.kind]}:${c.date}`, c.id);
 });
 // tocar fora da folha (no fundo escurecido) cancela
+// o render troca as linhas enquanto a folha está aberta: ao fechar, o foco volta para o item (ou o vizinho mais útil)
+itemDlg.addEventListener('close', () => {
+  const c = itemForm._ctx || {};
+  for (const k of [c.focus, c.from, c.list && `new-${c.list}`]) {
+    const el = k && document.querySelector(`[data-fk="${CSS.escape(k)}"]`);
+    el?.focus({ preventScroll: true });
+    if (el && document.activeElement === el) return;
+  }
+});
 itemDlg.addEventListener('click', e => { if (e.target === itemDlg && !itemDlg.classList.contains('closing')) closeSheet(itemDlg, 'cancel'); });
 function saveItemForm() {
   const c = itemForm._ctx, fd = new FormData(itemForm);
@@ -2190,6 +2284,102 @@ function saveItemForm() {
   return true;
 }
 addBtn.addEventListener('click', () => openItemSheet({ kind: 'demand', date: ui.tab === 'dia' ? ui.day : defaultDay() }));
+backBtn.addEventListener('click', edBack);
+
+/* ---------- folha de edição das listas de Ajustes (metas, hábitos, atividades) ---------- */
+const LIST_WHAT = { goals: ['meta', 'Nova meta'], habits: ['hábito', 'Novo hábito'], fixed: ['atividade', 'Nova atividade'], override: ['atividade', 'Nova atividade'] };
+function openListSheet(key, id) {
+  const [kind, arg] = key.split(/:(.*)/s);
+  if (kind === 'demands' || kind === 'events') return openItemSheet({ kind: kind === 'events' ? 'event' : 'demand', date: arg, id: id || undefined });
+  const list = getList(key), it = id ? list?.find(x => x.id === id) : null;
+  if (!list || !LIST_WHAT[kind] || (id && !it)) return;
+  const [what, novo] = LIST_WHAT[kind];
+  itemForm._ctx = { list: key, id: it ? id : null, from: document.activeElement?.dataset?.fk };
+  itemForm.dataset.kind = kind;
+  itemForm.innerHTML = `<div class="sheet-bar">
+      <button type="submit" class="bar-ok" value="ok">${it ? 'OK' : 'Adicionar'}</button>
+      <h2 id="itTitle">${it ? `Editar ${what}` : novo}</h2>
+      <button type="submit" class="bar-x" value="cancel" formnovalidate>Cancelar</button></div>
+    <div class="form-g">
+      ${kind !== 'goals' ? `<label class="frow"><span>Ícone</span><input type="text" name="icon" value="${esc(it?.icon || '')}" maxlength="4" autocomplete="off" placeholder="🙂"></label>` : ''}
+      <label class="frow"><span>${kind === 'habits' ? 'Nome' : 'Título'}</span><input type="text" name="text" value="${esc(it ? it.text ?? it.label ?? '' : '')}" required maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Obrigatório"></label>
+      ${kind === 'goals' ? `<label class="frow"><span>Área</span><select name="area">${AREAS.map(a => `<option value="${a.id}"${a.id === (it?.area || 'trabalho') ? ' selected' : ''}>${a.icon} ${a.label}</option>`).join('')}</select></label>` : ''}
+      ${kind === 'habits' ? `<label class="frow"><span>Quando</span><select name="when">${Object.entries(WHEN_LABEL).map(([v, l]) => `<option value="${v}"${v === (it?.when || 'all') ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="frow"><span>Ativo</span><input type="checkbox" name="enabled" class="sw-in" role="switch"${!it || it.enabled ? ' checked' : ''}></label>` : ''}
+    </div>
+    ${kind === 'goals' && it?.metric ? `<p class="muted small form-note">Meta automática: o progresso continua sendo calculado sozinho.</p>` : ''}
+    ${kind === 'habits' && it && it.type !== 'check' ? `<p class="muted small form-note">A meta deste hábito fica em Ajustes → Preferências.</p>` : ''}
+    ${kind === 'override' ? `<p class="muted small form-note">Vale só para ${WD_LONG[weekdayIdx(arg)].toLowerCase()} ${fmtBR(arg)}.</p>` : ''}
+    ${it ? `<button type="button" class="btn danger block" data-sheet-del>Apagar ${what}</button>` : ''}`;
+  itemDlg.returnValue = '';
+  itemDlg.showModal();
+  if (!it) itemForm.querySelector('input[name=text]').focus();
+}
+function saveListForm() {
+  const c = itemForm._ctx, kind = c.list.split(':')[0], fd = new FormData(itemForm);
+  const text = String(fd.get('text') || '').trim();
+  if (!text) { toast('Escreva um título'); return false; }
+  const list = getList(c.list, true);
+  let it = c.id ? list?.find(x => x.id === c.id) : null;
+  if (!list || (c.id && !it)) { toast('Esse item não existe mais'); return true; }
+  if (!it) {
+    it = { id: uid() };
+    if (kind === 'habits') Object.assign(it, { type: 'check', custom: true });
+    list.push(it);
+  }
+  if (kind === 'habits') it.label = text; else it.text = text;
+  if (fd.has('icon')) {
+    const ic = String(fd.get('icon')).trim() || (kind === 'habits' && !c.id ? '⭐' : '');
+    if (ic) it.icon = ic; else delete it.icon;
+  }
+  if (kind === 'goals') it.area = AREA[fd.get('area')] ? fd.get('area') : 'trabalho';
+  if (kind === 'habits') { it.when = fd.get('when') in WHEN_LABEL ? fd.get('when') : 'all'; it.enabled = fd.get('enabled') === 'on'; }
+  c.focus = `lr-${c.list}-${it.id}`;
+  commit(); toast(c.id ? 'Salvo' : 'Adicionado');
+  return true;
+}
+
+/* ---------- reordenar no modo Editar: arrastar pela alça ou setas ↑/↓ ---------- */
+app.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.lr-grip');
+  if (!g || e.button > 0) return;
+  const row = g.closest('.lr'), rows = [...row.parentElement.querySelectorAll(':scope > .lr')], i = rows.indexOf(row);
+  e.preventDefault();
+  reo = { row, rows, key: g.dataset.key, id: g.dataset.id, pid: e.pointerId, y: e.clientY, from: i, to: i,
+    h: row.getBoundingClientRect().height, mids: rows.map(r => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; }) };
+  row.classList.add('lift');
+  try { g.setPointerCapture(e.pointerId); } catch { /* sem captura: segue funcionando */ }
+});
+app.addEventListener('pointermove', e => {
+  const r = reo;
+  if (!r || e.pointerId !== r.pid) return;
+  const dy = e.clientY - r.y, cy = r.mids[r.from] + dy;
+  let to = r.from;
+  while (to < r.rows.length - 1 && cy > r.mids[to + 1]) to++;
+  while (to > 0 && cy < r.mids[to - 1]) to--;
+  r.to = to;
+  r.row.style.transform = `translateY(${dy}px)`;
+  // as outras linhas abrem espaço para onde o item vai cair
+  r.rows.forEach((x, i) => { if (x !== r.row) x.style.transform = i > r.from && i <= to ? `translateY(${-r.h}px)` : i < r.from && i >= to ? `translateY(${r.h}px)` : ''; });
+});
+function endReorder(e) {
+  const r = reo;
+  if (!r || e.pointerId !== r.pid) return;
+  reo = null;
+  if (!r.row.isConnected) return;
+  r.rows.forEach(x => { x.style.transform = ''; });
+  r.row.classList.remove('lift');
+  if (e.type === 'pointerup' && r.to !== r.from && reorder(r.key, r.id, r.to)) haptic();
+}
+app.addEventListener('pointerup', endReorder);
+app.addEventListener('pointercancel', endReorder);
+app.addEventListener('keydown', e => {
+  const g = e.target.closest?.('.lr-grip');
+  if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault();
+  const l = getList(g.dataset.key), i = l ? l.findIndex(x => x.id === g.dataset.id) : -1, to = i + (e.key === 'ArrowUp' ? -1 : 1);
+  if (i >= 0 && reorder(g.dataset.key, g.dataset.id, to)) toast(`Posição ${to + 1} de ${l.length}`);
+});
 
 /* ============================== Backup ============================== */
 function downloadFile(text, name) {
@@ -2226,7 +2416,7 @@ document.getElementById('importFile').addEventListener('change', async e => {
     const s = sanitizeState(data?.app === 'painel-semanal' ? data.state : data);
     if (!s) throw new Error('formato');
     if (!confirm(`Importar backup com a semana ${fmtBR(s.week.start)} e ${s.history.length} semana(s) no histórico? Os dados atuais serão substituídos.`)) return;
-    hydrate(s); ui.day = defaultDay(); applyTheme(); commit(); toast('Backup importado ✔');
+    hydrate(s); ui.day = defaultDay(); ui.editing = {}; applyTheme(); commit(); toast('Backup importado ✔');
   } catch (err) {
     toast('Arquivo inválido. Use um JSON exportado pelo painel.');
   }
@@ -2309,7 +2499,7 @@ async function connectWidget(token) {
     if (!r.ok) throw new Error(`GitHub respondeu ${r.status}`);
     const g = await r.json();
     setWidgetCfg({ token, gistId: g.id, owner: g.owner?.login || '', lastSync: new Date().toISOString(), error: null });
-    wSent = null; ui.open.add('ed-widget'); render(); toast('Widget conectado ✓');
+    wSent = null; render(); toast('Widget conectado ✓');
     loadWidgetScript().catch(() => {});
   } catch (e) {
     toast(e instanceof TypeError ? 'Sem conexão com o GitHub' : e.message);

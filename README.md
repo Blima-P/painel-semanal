@@ -98,7 +98,7 @@ Também funciona na tela bloqueada (circular, retangular e em linha). **Tocar no
 
 ## ✏️ Como editar (sem mexer em código)
 
-Tudo pelo próprio app, na aba **Ajustes**:
+Tudo pelo próprio app, na aba **Ajustes** (cada item abre uma página, com **‹ Ajustes** para voltar). Nas listas: toque na linha para abrir a **folha de edição** (nome, ícone, área, quando, ativo e **Apagar**); **Editar** mostra o botão de apagar e a alça ≡ para **arrastar e reordenar** (no teclado, setas ↑/↓ na alça):
 
 | O quê | Onde |
 |---|---|
@@ -106,14 +106,14 @@ Tudo pelo próprio app, na aba **Ajustes**:
 | Tema (automático, claro, escuro) | Ajustes → **Aparência** |
 | Recompensa de jogo (ligar/desligar, minutos liberados, % mínimo) | Ajustes → **Preferências** |
 | Nome e data da prova/meta (contagem regressiva) | Ajustes → **Preferências** |
-| Metas da semana (adicionar, editar, remover, ↑↓ reordenar) | Ajustes → **Metas semanais** |
-| Treino padrão de cada dia | Ajustes → **Atividades fixas** |
-| Demandas de cada dia | Botão **+**, Ajustes → **Demandas por dia** ou direto no card **Trabalho** da aba Hoje (deslize → **Editar** para mudar texto ou dia) |
+| Metas da semana (adicionar, editar, apagar, reordenar) | Ajustes → **Metas semanais** |
+| Treino padrão de cada dia | Ajustes → **Treino padrão** |
+| Demandas de cada dia | Botão **+**, Ajustes → **Demandas da semana** ou direto no card **Trabalho** da aba Hoje (deslize → **Editar** para mudar texto ou dia) |
 | Compromissos, provas e prazos | Botão **+** (escolha *Compromisso*), tocar no item da **Agenda** para editar, ou Ajustes → **Compromissos** |
 | Apagar demanda ou compromisso | Deslize a linha para a esquerda → **Apagar** (o aviso tem **Desfazer**) |
-| Ligar/desligar os hábitos extras, criar hábito novo | Ajustes → **Hábitos** (chave liga/desliga) |
-| Treino diferente só num dia | Aba Hoje → card **Saúde** → Editar |
-| Backup | Ajustes → **Backup (JSON)** |
+| Ligar/desligar os hábitos, criar e editar hábito (ícone, quando) | Ajustes → **Hábitos** (chave liga/desliga; toque na linha para editar) |
+| Treino diferente só num dia | Aba Hoje → card **Saúde** → Editar (toque na atividade ou em **Nova atividade**) |
+| Backup | Ajustes → **Backup** |
 
 ### Nova semana
 No domingo à noite ou na segunda, vá em **Semana → Começar nova semana**:

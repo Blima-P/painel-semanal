@@ -8,7 +8,8 @@ afterEach(() => { app?.close(); app = null; });
 
 const XSS = '<img src=x onerror="window.__pwned=1">';
 const ATTR = 'x" onmouseover="window.__pwned=1" data-x="';
-const TABS = ['dia', 'semana', 'graficos', 'historico', 'ajustes'];
+const ED_SUB = ['metas', 'habitos', 'fixas', 'demandas', 'eventos', 'pref', 'widget', 'backup', 'perigo'].map(p => 'ajustes/' + p);
+const TABS = ['dia', 'semana', 'graficos', 'historico', 'ajustes', ...ED_SUB];
 
 /** Estado válido (do próprio app) com uma semana no histórico, para servir de base. */
 function baseState() {
@@ -23,12 +24,14 @@ function baseState() {
   return s;
 }
 
-/** Passa por todas as abas (com os <details> abertos) e roda `check` em cada uma. */
+/** Passa por todas as abas e páginas de Ajustes (com os <details> abertos e o modo Editar ligado) e roda `check` em cada uma. */
 function eachTab(check = () => {}) {
   for (const tab of TABS) {
     app.view(tab);
     app.document.querySelectorAll('#app details').forEach(d => { d.open = true; });
     check(tab);
+    const ed = app.document.querySelector('#app [data-act="toggle-edit"][aria-expanded="false"]');
+    if (ed) { ed.dispatchEvent(new app.window.MouseEvent('click', { bubbles: true })); check(tab + ' (editar)'); }
   }
 }
 
@@ -40,8 +43,8 @@ function renderAll(stored, check) {
 
 function assertNoInjection(tab = '') {
   const doc = app.document;
-  assert.equal(doc.querySelectorAll('#app img, #app script, #app iframe').length, 0, `elemento injetado no DOM (aba ${tab})`);
-  const withHandler = [...doc.querySelectorAll('#app *')].filter(el => [...el.attributes].some(a => /^on/i.test(a.name)));
+  assert.equal(doc.querySelectorAll('#app img, #app script, #app iframe, #itemForm img, #itemForm script').length, 0, `elemento injetado no DOM (aba ${tab})`);
+  const withHandler = [...doc.querySelectorAll('#app *, #itemForm *')].filter(el => [...el.attributes].some(a => /^on/i.test(a.name)));
   assert.deepEqual(withHandler.map(el => el.outerHTML.slice(0, 120)), [], `atributo on* injetado (aba ${tab})`);
   assert.equal(app.window.__pwned, undefined);
 }
@@ -68,6 +71,17 @@ describe('XSS via dados salvos/importados', () => {
     s.history[0].summary.goals.done = XSS;
     s.history[0].goals[0].done = XSS;
     renderAll(s, assertNoInjection);
+    // a folha de edição também monta HTML com os dados: abre cada item malicioso nela
+    app.view('ajustes/habitos');
+    for (const id of [s.habits[0].id, ATTR]) {
+      app.click(`#app [data-act="ed-item"][data-id="${app.window.CSS.escape(id)}"]`);
+      assertNoInjection('folha ' + id);
+      assert.equal(app.document.querySelector('#itemForm input[name=icon]').value, id === ATTR ? s.habits[1].icon : XSS);
+      app.click('#itemForm .bar-x');
+    }
+    app.view('ajustes/metas');
+    app.click(`#app [data-act="ed-item"][data-id="${app.window.CSS.escape(ATTR)}"]`);
+    assertNoInjection('folha meta');
     assert.deepEqual(app.errors, []);
   });
 
