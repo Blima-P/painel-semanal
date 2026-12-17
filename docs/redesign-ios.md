@@ -58,12 +58,12 @@ e revisão "rubber duck" por 3 agentes de modelos diferentes (GPT, MAI e Claude 
 - **Deslizar** a linha: para a esquerda apaga (demandas e compromissos), com **Desfazer** no aviso.
 - Animações só com `transform`/`opacity` (60 fps).
 - **DoD**
-  - [ ] `time` validado no `sanitizeState` (inválido é descartado) e exportado/importado no backup.
-  - [ ] Agenda ordenada por horário; itens sem horário no fim.
-  - [ ] Ocultar concluídos funciona e persiste.
-  - [ ] Adição rápida cria demanda/compromisso no dia escolhido.
-  - [ ] Apagar por deslize ou botão tem Desfazer.
-  - [ ] Testes novos para tudo acima; prints revisados.
+  - [x] `time` validado no `sanitizeState` (inválido é descartado) e exportado/importado no backup.
+  - [x] Agenda ordenada por horário; itens sem horário no fim.
+  - [x] Ocultar concluídos funciona e persiste.
+  - [x] Adição rápida cria demanda/compromisso no dia escolhido.
+  - [x] Apagar por deslize ou botão tem Desfazer.
+  - [x] Testes novos para tudo acima; prints revisados.
 
 ### R3. Ajustes e edição estilo iOS
 - Ajustes vira uma lista de navegação: cada seção abre uma página (com "‹ Ajustes" e animação de empurrar).
@@ -101,3 +101,18 @@ e revisão "rubber duck" por 3 agentes de modelos diferentes (GPT, MAI e Claude 
 | Claude Haiku 4.5 | Nenhum problema | — |
 
 Os 2 testes de regressão falham no código antes da correção e passam depois.
+
+### R2
+| Revisor | Achado | Decisão |
+|---|---|---|
+| GPT-5.3 Codex | Sem a preferência salva, "Ocultar concluídos" saía com `aria-pressed="undefined"` | ✅ Corrigido. Teste de regressão |
+| GPT-5.3 Codex | Com animação, o item concluído "saía" mas continuava no DOM | ✅ Corrigido: no fim da animação `leave` a tela é redesenhada. Teste de regressão |
+| MAI-Code-2 | Toque duplo em "Adicionar" enquanto a folha desce criava o item duas vezes | ✅ Corrigido: envio ignorado durante o fechamento. Teste de regressão |
+| MAI-Code-2 | Tarefa não podia ser editada nem mudada de dia pela folha | ✅ Corrigido: deslizar a tarefa mostra **Editar** (cinza) ao lado de Apagar. Teste de regressão |
+| MAI-Code-2 | "Ocultar concluídos" não escondia água e estudos com a meta batida | ✅ Corrigido: contadores completos também saem (com animação) e entram na contagem. Teste de regressão |
+| MAI-Code-2 | Tocar em "Apagar" logo após deslizar era ignorado (bloqueio de 400 ms) | ✅ Corrigido: o bloqueio não vale para os botões revelados. Teste de regressão |
+| MAI-Code-2 | Ao ocultar o último item, o foco caía no `<body>` | ✅ Corrigido: o foco vai para o item seguinte, o anterior ou "Mostrar concluídos". Teste de regressão |
+| MAI-Code-2 | "Desfazer" vencido continuava focável, invisível | ✅ Corrigido: o aviso fica `inert` ao sumir. Teste de regressão |
+| Claude Haiku 4.5 | Nenhum problema | — |
+
+Os 8 testes de regressão falham no código antes da correção e passam depois.

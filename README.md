@@ -17,7 +17,10 @@ Meu painel de hábitos, metas e tarefas da semana. Feito pra usar no celular, fu
 - **Widget de iPhone:** script para o Scriptable que lê de um Gist secreto um resumo do progresso e da sequência, sem os textos das tarefas nem o token.
 
 - Visão do **dia** (hoje em destaque) e da **semana**
+- **Agenda do dia**: compromissos com horário opcional, em ordem; o próximo fica em destaque
+- Botão **+** no topo: cria tarefa ou compromisso em qualquer dia da semana
 - Treinos fixos, demandas do trabalho, horas de estudo (AWS + Inglês) e hábitos com um toque
+- **Ocultar concluídos** para deixar só o que falta (inclui água e estudos com a meta batida); **deslize para a esquerda** para editar ou apagar, com **Desfazer**
 - 🎮 **Tempo de jogo como recompensa**: você libera minutos de jogo conforme cumpre o dia — joga sem culpa
 - 🎯 **Contagem regressiva** da prova/meta (AWS CLF-C02) na tela Hoje
 - Barras de progresso, gráficos e sequência 🔥 de cada hábito
@@ -105,8 +108,9 @@ Tudo pelo próprio app, na aba **Ajustes**:
 | Nome e data da prova/meta (contagem regressiva) | Ajustes → **Preferências** |
 | Metas da semana (adicionar, editar, remover, ↑↓ reordenar) | Ajustes → **Metas semanais** |
 | Treino padrão de cada dia | Ajustes → **Atividades fixas** |
-| Demandas de cada dia | Ajustes → **Demandas por dia** ou direto no card **Trabalho** da aba Hoje |
-| Compromissos, provas e prazos | Ajustes → **Compromissos** |
+| Demandas de cada dia | Botão **+**, Ajustes → **Demandas por dia** ou direto no card **Trabalho** da aba Hoje (deslize → **Editar** para mudar texto ou dia) |
+| Compromissos, provas e prazos | Botão **+** (escolha *Compromisso*), tocar no item da **Agenda** para editar, ou Ajustes → **Compromissos** |
+| Apagar demanda ou compromisso | Deslize a linha para a esquerda → **Apagar** (o aviso tem **Desfazer**) |
 | Ligar/desligar os hábitos extras, criar hábito novo | Ajustes → **Hábitos** (chave liga/desliga) |
 | Treino diferente só num dia | Aba Hoje → card **Saúde** → Editar |
 | Backup | Ajustes → **Backup (JSON)** |

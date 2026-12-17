@@ -42,6 +42,15 @@ function loadApp({ date = '2026-10-28', storage = {}, realConfig = false } = {})
       win.confirm = () => true;
       win.scrollTo = () => {};
       win.fetch = async () => { throw new TypeError('sem rede nos testes'); };
+      // jsdom não implementa <dialog>.showModal/close: versão mínima (abre, fecha com returnValue e dispara "close").
+      const D = win.HTMLDialogElement.prototype;
+      D.showModal ||= function () { this.setAttribute('open', ''); };
+      D.close ||= function (v) {
+        if (!this.hasAttribute('open')) return;
+        if (v !== undefined) this.returnValue = v;
+        this.removeAttribute('open');
+        this.dispatchEvent(new win.Event('close'));
+      };
     }
   });
 
