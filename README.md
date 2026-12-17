@@ -151,3 +151,13 @@ Rodar localmente:
 python -m http.server 8000
 # abre http://localhost:8000
 ```
+
+### Testes automatizados
+O app continua **sem dependências**; o `package.json` é só para os testes. Eles abrem o próprio `index.html` num navegador simulado ([jsdom](https://github.com/jsdom/jsdom)) numa data fixa e conferem a lógica: % do dia, metas, sequências, recompensa de jogo, virada de semana e o merge do `CONFIG`. A maioria usa um `CONFIG` congelado (`tests/fixtures/config.js`), então atualizar a semana **não** quebra os testes; um teste de fumaça abre o `CONFIG` real na data de hoje para pegar erro de digitação.
+
+```bash
+npm ci     # uma vez (precisa do Node 22.22+ ou 24.15+)
+npm test
+```
+
+Os testes rodam sozinhos no GitHub a cada push e pull request (aba **Actions**). Rode antes de publicar, principalmente depois de mexer no `CONFIG`.

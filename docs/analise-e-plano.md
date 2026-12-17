@@ -78,4 +78,14 @@ Cada milestone vira **um commit**. Antes de cada commit, as mudanças passam por
 
 ## 3. Registro do rubber duck
 
-_Preenchido a cada milestone._
+Revisores independentes (agentes de *code review*), cada um num modelo de fornecedor diferente, leem o diff antes do commit. O modelo autor é o Claude Opus 5.5 (Anthropic). Não havia modelo da Meta disponível no ambiente.
+
+### M1 — testes + CI
+| Revisor (modelo) | Achado | Decisão |
+|---|---|---|
+| GPT‑5.3‑codex (OpenAI) | Testes presos ao `CONFIG` real: a "rotina de segunda" quebraria a suíte sem regressão nenhuma. | ✅ Corrigido: `tests/fixtures/config.js` congela o CONFIG; 2 testes de fumaça validam o CONFIG real na data de hoje. Provado alterando `weekStart` do CONFIG real: 33/33 continuam passando. |
+| GPT‑5.3‑codex (OpenAI) | CI só rodava em push na `main`, mas o README dizia "a cada push". | ✅ Corrigido: roda em qualquer push e PR. |
+| MAI‑code‑2 (Microsoft) | `engines: >=20`, mas o `jsdom@31` exige Node `^22.22.2 \|\| ^24.15.0 \|\| >=26`. | ✅ Corrigido em `package.json` e README. |
+| Claude Haiku 4.5 (Anthropic) | Nenhum achado relevante. | — |
+
+**DoD M1:** ✅ `npm ci && npm test` do zero (33 testes) · ✅ 7 grupos de lógica cobertos · ✅ `index.html` intacto · ✅ CI + README · ✅ achados resolvidos.
